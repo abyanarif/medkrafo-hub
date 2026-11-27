@@ -1,0 +1,31 @@
+import { prisma } from "@/lib/db";
+import { KanbanBoard } from "./kanban-board";
+
+export const dynamic = "force-dynamic";
+export default async function RequestDesainPage() {
+  const [designRequests, users] = await Promise.all([
+    prisma.designRequest.findMany({
+      include: { pic: true },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.user.findMany({
+      where: { role: { in: ["BPH", "STAFF"] }, isActive: true },
+      orderBy: { name: "asc" },
+    }),
+  ]);
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-bold">Request Desain</h1>
+        <p className="text-muted-foreground text-sm">
+          Kelola dan tracking antrean request desain
+        </p>
+      </div>
+      <KanbanBoard
+        designRequests={JSON.parse(JSON.stringify(designRequests))}
+        users={JSON.parse(JSON.stringify(users))}
+      />
+    </div>
+  );
+}

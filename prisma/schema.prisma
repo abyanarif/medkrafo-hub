@@ -1,0 +1,211 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ── Enums ──────────────────────────────────────────────
+
+enum Role {
+  BPH
+  STAFF
+  PEMOHON
+}
+
+enum Position {
+  KADEP
+  WAKADEP
+  SEKRETARIS
+  BENDAHARA
+  STAFF_AHLI
+  STAFF_MUDA
+}
+
+enum Specialty {
+  DESAIN_GRAFIS
+  VIDEO_EDITOR
+  FOTOGRAFER
+  COPYWRITER
+}
+
+enum JobdeskStatus {
+  BACKLOG
+  IN_PROGRESS
+  DONE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum DesignRequestStatus {
+  ANTREAN
+  DIKERJAKAN
+  REVISI
+  SIAP_PUBLISH
+}
+
+enum ContentStatus {
+  IDE
+  PRODUKSI
+  SCHEDULED
+  PUBLISHED
+}
+
+enum Platform {
+  INSTAGRAM_FEED
+  INSTAGRAM_REELS
+  INSTAGRAM_STORY
+  TIKTOK
+  YOUTUBE
+  TWITTER
+  WEBSITE
+}
+
+enum CalendarScope {
+  MEDKRAFO
+  DEPARTEMEN
+}
+
+enum SopCategory {
+  ALUR_REQUEST
+  STANDAR_PUBLIKASI
+  INVENTARIS_ALAT
+}
+
+// ── Models ─────────────────────────────────────────────
+
+model User {
+  id          String     @id @default(cuid())
+  name        String
+  email       String     @unique
+  role        Role       @default(STAFF)
+  position    Position?
+  division    String?
+  specialty   Specialty?
+  contact     String?
+  avatarUrl   String?
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  assignedJobdesks   Jobdesk[]        @relation("JobdeskPIC")
+  assignedDesigns    DesignRequest[]   @relation("DesignPIC")
+  contentAsDesigner  ContentSchedule[] @relation("ContentDesigner")
+  contentAsCopywriter ContentSchedule[] @relation("ContentCopywriter")
+  sopUpdates         SopDocument[]     @relation("SopUpdater")
+
+  @@map("users")
+}
+
+model Jobdesk {
+  id          String        @id @default(cuid())
+  title       String
+  category    String
+  description String?
+  deadline    DateTime?
+  status      JobdeskStatus @default(BACKLOG)
+  priority    Priority      @default(MEDIUM)
+  picId       String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  pic             User?             @relation("JobdeskPIC", fields: [picId], references: [id])
+  contentSchedules ContentSchedule[]
+
+  @@map("jobdesks")
+}
+
+model DesignRequest {
+  id             String              @id @default(cuid())
+  title          String
+  requesterName  String
+  requesterDept  String
+  format         String?
+  brief          String
+  referenceUrl   String?
+  resultUrl      String?
+  status         DesignRequestStatus @default(ANTREAN)
+  revisionNotes  String?
+  deadline       DateTime
+  picId          String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  pic User? @relation("DesignPIC", fields: [picId], references: [id])
+
+  @@map("design_requests")
+}
+
+model ContentSchedule {
+  id           String        @id @default(cuid())
+  title        String
+  platform     Platform
+  contentPillar String?
+  caption      String?
+  publishDate  DateTime
+  status       ContentStatus @default(IDE)
+  postUrl      String?
+  picDesignId  String?
+  picCopywriterId String?
+  jobdeskId    String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  picDesign     User?    @relation("ContentDesigner", fields: [picDesignId], references: [id])
+  picCopywriter User?    @relation("ContentCopywriter", fields: [picCopywriterId], references: [id])
+  jobdesk       Jobdesk? @relation(fields: [jobdeskId], references: [id])
+
+  @@map("content_schedules")
+}
+
+model CalendarEvent {
+  id          String        @id @default(cuid())
+  title       String
+  description String?
+  startDate   DateTime
+  endDate     DateTime
+  scope       CalendarScope
+  colorCode   String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@map("calendar_events")
+}
+
+model SopDocument {
+  id          String      @id @default(cuid())
+  title       String
+  category    SopCategory
+  content     String
+  fileUrl     String?
+  updatedById String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  updatedBy User? @relation("SopUpdater", fields: [updatedById], references: [id])
+
+  @@map("sop_documents")
+}
+
+model MoodboardItem {
+  id           String   @id @default(cuid())
+  title        String
+  category     String
+  imageUrl     String
+  sourceUrl    String?
+  colorPalette String[]
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("moodboard_items")
+}

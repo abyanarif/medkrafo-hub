@@ -20,11 +20,13 @@
 # production
 /build
 
-# misc
+# misc & OS
 .DS_Store
 *.pem
+Thumbs.db
 
-# debug
+# debug & logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -32,6 +34,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +42,25 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# prisma generated client & databases
+/src/generated/prisma
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+
+# Turbopack
+.turbo/
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# AI assistant caches / generated skills
+.agents/
+.claude/
+.cursor/
+.devin/
