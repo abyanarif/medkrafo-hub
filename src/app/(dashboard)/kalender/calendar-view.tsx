@@ -5,6 +5,10 @@ import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
 import timeGridPlugin from "@fullcalendar/react/timegrid";
 import interactionPlugin from "@fullcalendar/react/interaction";
+import formaTheme from "@fullcalendar/react/themes/forma";
+import "@fullcalendar/react/skeleton.css";
+import "@fullcalendar/react/themes/forma/theme.css";
+import "@fullcalendar/react/themes/forma/palettes/blue.css";
 import { format } from "date-fns";
 import { useRole } from "@/lib/role-context";
 import {
@@ -62,9 +66,9 @@ export default function CalendarView({
 
   return (
     <>
-      <div className="rounded-lg border bg-card p-2 sm:p-4 [&_.fc]:text-foreground [&_.fc-toolbar-title]:text-base [&_.fc-toolbar-title]:font-semibold [&_.fc-button]:!bg-primary [&_.fc-button]:!border-primary [&_.fc-button]:!text-primary-foreground [&_.fc-button]:!text-xs [&_.fc-button]:!px-2 [&_.fc-button]:!py-1 [&_.fc-button-active]:!bg-primary/80 [&_.fc-daygrid-day]:border-border [&_.fc-col-header-cell]:border-border [&_.fc-scrollgrid]:border-border [&_.fc-day-today]:!bg-primary/5 [&_.fc-timegrid-slot]:border-border">
+      <div className="rounded-lg border bg-card p-2 sm:p-4">
         <FullCalendar
-          plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+          plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, formaTheme]}
           initialView="dayGridMonth"
           headerToolbar={{
             left: "prev,next today",
