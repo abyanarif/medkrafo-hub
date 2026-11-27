@@ -9,8 +9,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CalendarDays, User as UserIcon } from "lucide-react";
-import { useRole } from "@/lib/role-context";
 import { updateDesignRequestStatus } from "@/actions/design-request";
+import { toast } from "sonner";
 import type { DesignRequestStatus } from "@prisma/client";
 
 type User = {
@@ -78,9 +78,6 @@ export default function KanbanContent({
   users: User[];
   onCardClick: (req: DesignRequest) => void;
 }) {
-  const { role } = useRole();
-  const canDrag = role === "BPH" || role === "STAFF";
-
   const handleDragEnd = async (result: DropResult) => {
     if (!result.destination) return;
     const newStatus = result.destination.droppableId as DesignRequestStatus;
@@ -94,6 +91,7 @@ export default function KanbanContent({
       revisionNotes: req.revisionNotes,
       resultUrl: req.resultUrl,
     });
+    toast.success("Status berhasil diperbarui");
   };
 
   const grouped = columns.map((col) => ({
@@ -114,7 +112,7 @@ export default function KanbanContent({
                 {col.items.length}
               </Badge>
             </div>
-            <Droppable droppableId={col.id} isDropDisabled={!canDrag}>
+            <Droppable droppableId={col.id} isDropDisabled={false}>
               {(provided, snapshot) => (
                 <div
                   ref={provided.innerRef}
@@ -130,7 +128,7 @@ export default function KanbanContent({
                       key={req.id}
                       draggableId={req.id}
                       index={index}
-                      isDragDisabled={!canDrag}
+                      isDragDisabled={false}
                     >
                       {(provided, snapshot) => (
                         <div

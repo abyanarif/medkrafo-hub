@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createDesignRequest } from "@/actions/design-request";
+import { toast } from "sonner";
 
 const departments = [
   "Akademik",
@@ -72,6 +73,7 @@ export function RequestFormDialog({
       });
       resetForm();
       onOpenChange(false);
+      toast.success("Request desain berhasil diajukan");
     });
   };
 

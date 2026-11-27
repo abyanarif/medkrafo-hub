@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { useRole } from "@/lib/role-context";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus } from "lucide-react";
@@ -21,7 +20,6 @@ const CalendarView = dynamic(() => import("./calendar-view"), {
 type ScopeFilter = "SEMUA" | "MEDKRAFO" | "DEPARTEMEN";
 
 export function CalendarClient({ events }: { events: CalendarEvent[] }) {
-  const { role } = useRole();
   const [filter, setFilter] = useState<ScopeFilter>("SEMUA");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [prefilledDate, setPrefilledDate] = useState<string | null>(null);
@@ -32,7 +30,6 @@ export function CalendarClient({ events }: { events: CalendarEvent[] }) {
       : events.filter((e) => e.scope === filter);
 
   const handleDateClick = (dateStr: string) => {
-    if (role !== "BPH") return;
     setPrefilledDate(dateStr);
     setDialogOpen(true);
   };
@@ -46,12 +43,10 @@ export function CalendarClient({ events }: { events: CalendarEvent[] }) {
             Kalender kerja Medkrafo & agenda besar departemen
           </p>
         </div>
-        {role === "BPH" && (
-          <Button size="sm" onClick={() => { setPrefilledDate(null); setDialogOpen(true); }}>
-            <Plus className="mr-1.5 h-4 w-4" />
-            Tambah Event
-          </Button>
-        )}
+        <Button size="sm" onClick={() => { setPrefilledDate(null); setDialogOpen(true); }}>
+          <Plus className="mr-1.5 h-4 w-4" />
+          Tambah Event
+        </Button>
       </div>
 
       <Tabs

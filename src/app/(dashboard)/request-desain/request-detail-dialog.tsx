@@ -26,8 +26,8 @@ import {
   FileText,
   ExternalLink,
 } from "lucide-react";
-import { useRole } from "@/lib/role-context";
 import { updateDesignRequestStatus } from "@/actions/design-request";
+import { toast } from "sonner";
 import type { DesignRequestStatus } from "@prisma/client";
 
 type User = {
@@ -77,14 +77,11 @@ export function RequestDetailDialog({
   users: User[];
   onClose: () => void;
 }) {
-  const { role } = useRole();
   const [isPending, startTransition] = useTransition();
   const [picId, setPicId] = useState<string>("");
   const [revisionNotes, setRevisionNotes] = useState("");
   const [resultUrl, setResultUrl] = useState("");
   const [status, setStatus] = useState<DesignRequestStatus>("ANTREAN");
-
-  const canEdit = role === "BPH" || role === "STAFF";
 
   const handleOpen = (open: boolean) => {
     if (!open) {
@@ -111,6 +108,7 @@ export function RequestDetailDialog({
         resultUrl: resultUrl || null,
       });
       onClose();
+      toast.success("Perubahan disimpan");
     });
   };
 
@@ -225,8 +223,6 @@ export function RequestDetailDialog({
             </div>
           )}
 
-          {canEdit && (
-            <>
               <Separator />
               <div className="space-y-3">
                 <h4 className="text-sm font-semibold">Update Status</h4>
@@ -311,8 +307,6 @@ export function RequestDetailDialog({
                   {isPending ? "Menyimpan..." : "Simpan Perubahan"}
                 </Button>
               </div>
-            </>
-          )}
         </div>
       </DialogContent>
     </Dialog>

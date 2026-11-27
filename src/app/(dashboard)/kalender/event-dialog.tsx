@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createCalendarEvent, updateCalendarEvent } from "@/actions/calendar";
+import { toast } from "sonner";
 import type { CalendarEvent } from "@prisma/client";
 
 const PRESET_COLORS = [
@@ -67,8 +68,10 @@ export function EventDialog({
     startTransition(async () => {
       if (isEdit && editData) {
         await updateCalendarEvent(editData.id, formData);
+        toast.success("Event berhasil diperbarui");
       } else {
         await createCalendarEvent(formData);
+        toast.success("Event berhasil ditambahkan");
       }
       onOpenChange(false);
     });

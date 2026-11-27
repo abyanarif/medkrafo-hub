@@ -10,7 +10,7 @@ import "@fullcalendar/react/skeleton.css";
 import "@fullcalendar/react/themes/forma/theme.css";
 import "@fullcalendar/react/themes/forma/palettes/blue.css";
 import { format } from "date-fns";
-import { useRole } from "@/lib/role-context";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -31,7 +31,6 @@ export default function CalendarView({
   events: CalendarEvent[];
   onDateClick: (dateStr: string) => void;
 }) {
-  const { role } = useRole();
   const [selected, setSelected] = useState<CalendarEvent | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -62,6 +61,7 @@ export default function CalendarView({
     await deleteCalendarEvent(selected.id);
     setDetailOpen(false);
     setSelected(null);
+    toast.success("Event berhasil dihapus");
   };
 
   return (
@@ -131,23 +131,21 @@ export default function CalendarView({
               )}
             </div>
           )}
-          {role === "BPH" && (
-            <DialogFooter>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setDetailOpen(false);
-                  setEditOpen(true);
-                }}
-              >
-                Edit
-              </Button>
-              <Button variant="destructive" size="sm" onClick={handleDelete}>
-                Hapus
-              </Button>
-            </DialogFooter>
-          )}
+          <DialogFooter>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setDetailOpen(false);
+                setEditOpen(true);
+              }}
+            >
+              Edit
+            </Button>
+            <Button variant="destructive" size="sm" onClick={handleDelete}>
+              Hapus
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

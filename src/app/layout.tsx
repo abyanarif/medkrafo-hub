@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/layout/theme-provider";
-import { RoleProvider } from "@/lib/role-context";
+import { AdminProvider } from "@/lib/admin-context";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -37,7 +38,10 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <TooltipProvider>
-            <RoleProvider>{children}</RoleProvider>
+            <AdminProvider>
+              {children}
+              <Toaster richColors position="top-right" />
+            </AdminProvider>
           </TooltipProvider>
         </ThemeProvider>
       </body>

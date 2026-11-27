@@ -1,6 +1,9 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
+import { verifyAdmin } from "@/lib/admin";
+import { staffSchema } from "@/lib/validations/staff";
 import type { Role, Specialty } from "@prisma/client";
 
 export async function getUsers(filters?: {
@@ -31,4 +34,93 @@ export async function getUsersWithWorkload() {
     },
     orderBy: { name: "asc" },
   });
+}
+
+export async function createUser(formData: FormData) {
+  if (!(await verifyAdmin())) throw new Error("Unauthorized");
+
+  const raw = {
+    name: formData.get("name") as string,
+    nim: (formData.get("nim") as string) || undefined,
+    email: formData.get("email") as string,
+    role: formData.get("role") as string,
+    position: (formData.get("position") as string) || undefined,
+    specialty: (formData.get("specialty") as string) || undefined,
+    contact: (formData.get("contact") as string) || undefined,
+    isActive: formData.get("isActive") === "true",
+  };
+
+  const parsed = staffSchema.parse(raw);
+
+  await prisma.user.create({
+    data: {
+      name: parsed.name,
+      nim: parsed.nim || null,
+      email: parsed.email,
+      role: parsed.role as Role,
+      position: parsed.position as never,
+      specialty: parsed.specialty as never,
+      contact: parsed.contact || null,
+      isActive: parsed.isActive ?? true,
+    },
+  });
+
+  revalidatePath("/tim");
+  revalidatePath("/");
+}
+
+export async function updateUser(id: string, formData: FormData) {
+  if (!(await verifyAdmin())) throw new Error("Unauthorized");
+
+  const raw = {
+    name: formData.get("name") as string,
+    nim: (formData.get("nim") as string) || undefined,
+    email: formData.get("email") as string,
+    role: formData.get("role") as string,
+    position: (formData.get("position") as string) || undefined,
+    specialty: (formData.get("specialty") as string) || undefined,
+    contact: (formData.get("contact") as string) || undefined,
+    isActive: formData.get("isActive") === "true",
+  };
+
+  const parsed = staffSchema.parse(raw);
+
+  await prisma.user.update({
+    where: { id },
+    data: {
+      name: parsed.name,
+      nim: parsed.nim || null,
+      email: parsed.email,
+      role: parsed.role as Role,
+      position: parsed.position as never,
+      specialty: parsed.specialty as never,
+      contact: parsed.contact || null,
+      isActive: parsed.isActive ?? true,
+    },
+  });
+
+  revalidatePath("/tim");
+  revalidatePath("/");
+}
+
+export async function toggleUserActive(id: string) {
+  if (!(await verifyAdmin())) throw new Error("Unauthorized");
+
+  const user = await prisma.user.findUnique({ where: { id } });
+  if (!user) throw new Error("User not found");
+
+  await prisma.user.update({
+    where: { id },
+    data: { isActive: !user.isActive },
+  });
+
+  revalidatePath("/tim");
+  revalidatePath("/");
+}
+
+export async function deleteUser(id: string) {
+  if (!(await verifyAdmin())) throw new Error("Unauthorized");
+  await prisma.user.delete({ where: { id } });
+  revalidatePath("/tim");
+  revalidatePath("/");
 }

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Masonry from "react-masonry-css";
-import { useRole } from "@/lib/role-context";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,6 @@ import type { MoodboardItem } from "@prisma/client";
 const breakpointCols = { default: 4, 1100: 3, 700: 2, 500: 1 };
 
 export function MoodboardClient({ items }: { items: MoodboardItem[] }) {
-  const { role } = useRole();
   const [filter, setFilter] = useState("Semua");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [previewItem, setPreviewItem] = useState<MoodboardItem | null>(null);
@@ -67,12 +66,14 @@ export function MoodboardClient({ items }: { items: MoodboardItem[] }) {
       await createMoodboardItem(formData);
       setDialogOpen(false);
       setPaletteInput("");
+      toast.success("Item moodboard berhasil ditambahkan");
     });
   };
 
   const handleDelete = (id: string) => {
     startTransition(async () => {
       await deleteMoodboardItem(id);
+      toast.success("Item moodboard dihapus");
     });
   };
 
@@ -98,12 +99,10 @@ export function MoodboardClient({ items }: { items: MoodboardItem[] }) {
               ))}
             </SelectContent>
           </Select>
-          {(role === "BPH" || role === "STAFF") && (
-            <Button size="sm" onClick={() => setDialogOpen(true)}>
-              <Plus className="mr-1.5 h-4 w-4" />
-              Tambah
-            </Button>
-          )}
+          <Button size="sm" onClick={() => setDialogOpen(true)}>
+            <Plus className="mr-1.5 h-4 w-4" />
+            Tambah
+          </Button>
         </div>
       </div>
 
@@ -144,14 +143,12 @@ export function MoodboardClient({ items }: { items: MoodboardItem[] }) {
                       {item.category}
                     </Badge>
                   </div>
-                  {role === "BPH" && (
-                    <button
-                      onClick={() => handleDelete(item.id)}
-                      className="p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive/20 text-destructive"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
+                  <button
+                    onClick={() => handleDelete(item.id)}
+                    className="p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive/20 text-destructive"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </div>
                 {item.notes && (
                   <p className="text-xs text-muted-foreground line-clamp-2">

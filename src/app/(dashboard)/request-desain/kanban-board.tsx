@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { useRole } from "@/lib/role-context";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -67,14 +67,10 @@ export function KanbanBoard({
   designRequests: DesignRequest[];
   users: User[];
 }) {
-  const { role } = useRole();
   const [createOpen, setCreateOpen] = useState(false);
   const [detailRequest, setDetailRequest] = useState<DesignRequest | null>(
     null
   );
-
-  const canCreate = role !== "PEMOHON" || role === "PEMOHON";
-  const canDelete = role === "BPH";
 
   return (
     <>
@@ -90,12 +86,10 @@ export function KanbanBoard({
               Tabel
             </TabsTrigger>
           </TabsList>
-          {canCreate && (
-            <Button size="sm" onClick={() => setCreateOpen(true)}>
+          <Button size="sm" onClick={() => setCreateOpen(true)}>
               <Plus className="h-4 w-4 mr-1" />
               Tambah Request
             </Button>
-          )}
         </div>
 
         <TabsContent value="kanban" className="mt-4">
@@ -150,15 +144,16 @@ export function KanbanBoard({
                       >
                         <Eye className="h-3 w-3" />
                       </Button>
-                      {canDelete && (
-                        <Button
+                      <Button
                           variant="ghost"
                           size="icon-xs"
-                          onClick={() => deleteDesignRequest(req.id)}
+                          onClick={async () => {
+                            await deleteDesignRequest(req.id);
+                            toast.success("Request dihapus");
+                          }}
                         >
                           <Trash2 className="h-3 w-3 text-destructive" />
                         </Button>
-                      )}
                     </div>
                   </TableCell>
                 </TableRow>

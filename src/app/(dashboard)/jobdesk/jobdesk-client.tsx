@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRole } from "@/lib/role-context";
 import { createJobdesk, updateJobdesk, deleteJobdesk } from "@/actions/jobdesk";
+import { toast } from "sonner";
 import { format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 import {
@@ -87,7 +87,6 @@ export function JobdeskClient({
   jobdesks: JobdeskWithPic[];
   users: User[];
 }) {
-  const { role } = useRole();
   const [isPending, startTransition] = useTransition();
   const [search, setSearch] = useState("");
   const [filterCategory, setFilterCategory] = useState("ALL");
@@ -138,6 +137,7 @@ export function JobdeskClient({
           priority: form.priority,
           picId: form.picId || undefined,
         });
+        toast.success("Jobdesk diperbarui");
       } else {
         await createJobdesk({
           title: form.title,
@@ -147,6 +147,7 @@ export function JobdeskClient({
           priority: form.priority,
           picId: form.picId || undefined,
         });
+        toast.success("Jobdesk berhasil dibuat");
       }
       setDialogOpen(false);
     });
@@ -154,19 +155,24 @@ export function JobdeskClient({
 
   function handleDelete(id: string) {
     if (!confirm("Hapus jobdesk ini?")) return;
-    startTransition(() => deleteJobdesk(id));
+    startTransition(async () => {
+      await deleteJobdesk(id);
+      toast.success("Jobdesk dihapus");
+    });
   }
 
   function handleStatusChange(id: string, status: JobdeskStatus) {
-    startTransition(() => updateJobdesk(id, { status }));
+    startTransition(async () => {
+      await updateJobdesk(id, { status });
+      toast.success("Status diperbarui");
+    });
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Manajemen Jobdesk</h1>
-        {role === "BPH" && (
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger>
               <Button onClick={openCreate}>
                 <Plus className="mr-2 h-4 w-4" />
@@ -278,7 +284,6 @@ export function JobdeskClient({
               </div>
             </DialogContent>
           </Dialog>
-        )}
       </div>
 
       {/* Filters */}
@@ -344,8 +349,7 @@ export function JobdeskClient({
                   <CardTitle className="text-base leading-tight">
                     {j.title}
                   </CardTitle>
-                  {role === "BPH" && (
-                    <div className="flex gap-1 shrink-0">
+                  <div className="flex gap-1 shrink-0">
                       <Button
                         variant="ghost"
                         size="icon"
@@ -363,7 +367,6 @@ export function JobdeskClient({
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     </div>
-                  )}
                 </div>
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   <Badge variant="outline" className="text-xs">
@@ -372,8 +375,7 @@ export function JobdeskClient({
                   <Badge className={cn("text-xs", priorityColors[j.priority])}>
                     {j.priority}
                   </Badge>
-                  {(role === "BPH" || role === "STAFF") ? (
-                    <Select
+                  <Select
                       value={j.status}
                       onValueChange={(v) =>
                         handleStatusChange(j.id, v as JobdeskStatus)
@@ -395,11 +397,6 @@ export function JobdeskClient({
                         <SelectItem value="DONE">Selesai</SelectItem>
                       </SelectContent>
                     </Select>
-                  ) : (
-                    <Badge className={cn("text-xs", statusColors[j.status])}>
-                      {statusLabels[j.status]}
-                    </Badge>
-                  )}
                 </div>
               </CardHeader>
               <CardContent className="flex-1 pt-0">

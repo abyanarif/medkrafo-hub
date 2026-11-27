@@ -1,10 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { useRole } from "@/lib/role-context";
-import { Search, Phone, Mail, ShieldAlert } from "lucide-react";
+import { useState, useTransition } from "react";
+import {
+  Search,
+  Phone,
+  Mail,
+  Plus,
+  Pencil,
+  UserX,
+  Trash2,
+} from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -16,11 +24,16 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { useAdmin } from "@/lib/admin-context";
+import { toggleUserActive, deleteUser } from "@/actions/staff";
+import { StaffFormDialog } from "./staff-form-dialog";
+import { toast } from "sonner";
 import type { Role, Position, Specialty } from "@prisma/client";
 
 type UserWithWorkload = {
   id: string;
   name: string;
+  nim: string | null;
   email: string;
   role: Role;
   position: Position | null;
@@ -63,23 +76,14 @@ const specialtyColors: Record<Specialty, string> = {
 };
 
 export function StaffClient({ users }: { users: UserWithWorkload[] }) {
-  const { role } = useRole();
+  const { isAdmin } = useAdmin();
   const [search, setSearch] = useState("");
   const [filterRole, setFilterRole] = useState("ALL");
   const [filterSpecialty, setFilterSpecialty] = useState("ALL");
   const [showActiveOnly, setShowActiveOnly] = useState(true);
-
-  if (role === "PEMOHON") {
-    return (
-      <div className="flex flex-col items-center justify-center py-20">
-        <ShieldAlert className="h-12 w-12 text-muted-foreground mb-4" />
-        <h2 className="text-xl font-semibold mb-2">Akses Ditolak</h2>
-        <p className="text-muted-foreground">
-          Halaman ini hanya tersedia untuk BPH dan Staff Medkrafo.
-        </p>
-      </div>
-    );
-  }
+  const [formOpen, setFormOpen] = useState(false);
+  const [editUser, setEditUser] = useState<UserWithWorkload | null>(null);
+  const [pending, startTransition] = useTransition();
 
   const filtered = users.filter((u) => {
     if (search && !u.name.toLowerCase().includes(search.toLowerCase()))
@@ -91,9 +95,46 @@ export function StaffClient({ users }: { users: UserWithWorkload[] }) {
     return true;
   });
 
+  const handleToggleActive = (id: string, name: string) => {
+    startTransition(async () => {
+      try {
+        await toggleUserActive(id);
+        toast.success(`Status ${name} diperbarui`);
+      } catch {
+        toast.error("Gagal mengubah status");
+      }
+    });
+  };
+
+  const handleDelete = (id: string, name: string) => {
+    if (!confirm(`Hapus ${name} secara permanen?`)) return;
+    startTransition(async () => {
+      try {
+        await deleteUser(id);
+        toast.success(`${name} berhasil dihapus`);
+      } catch {
+        toast.error("Gagal menghapus anggota");
+      }
+    });
+  };
+
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Data Tim Medkrafo</h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-bold">Data Tim Medkrafo</h1>
+        {isAdmin && (
+          <Button
+            size="sm"
+            onClick={() => {
+              setEditUser(null);
+              setFormOpen(true);
+            }}
+          >
+            <Plus className="mr-1.5 h-4 w-4" />
+            Tambah Anggota
+          </Button>
+        )}
+      </div>
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[200px]">
@@ -105,7 +146,10 @@ export function StaffClient({ users }: { users: UserWithWorkload[] }) {
             className="pl-9"
           />
         </div>
-        <Select value={filterRole} onValueChange={(v) => setFilterRole(v ?? "")}>
+        <Select
+          value={filterRole}
+          onValueChange={(v) => setFilterRole(v ?? "")}
+        >
           <SelectTrigger className="w-[130px]">
             <SelectValue />
           </SelectTrigger>
@@ -115,7 +159,10 @@ export function StaffClient({ users }: { users: UserWithWorkload[] }) {
             <SelectItem value="STAFF">Staff</SelectItem>
           </SelectContent>
         </Select>
-        <Select value={filterSpecialty} onValueChange={(v) => setFilterSpecialty(v ?? "")}>
+        <Select
+          value={filterSpecialty}
+          onValueChange={(v) => setFilterSpecialty(v ?? "")}
+        >
           <SelectTrigger className="w-[160px]">
             <SelectValue />
           </SelectTrigger>
@@ -175,6 +222,9 @@ export function StaffClient({ users }: { users: UserWithWorkload[] }) {
                     </div>
                     <div className="min-w-0 flex-1">
                       <h3 className="font-semibold truncate">{u.name}</h3>
+                      {u.nim && (
+                        <p className="text-xs text-muted-foreground">{u.nim}</p>
+                      )}
                       <div className="flex flex-wrap gap-1.5 mt-1">
                         {u.position && (
                           <Badge variant="outline" className="text-xs">
@@ -191,10 +241,7 @@ export function StaffClient({ users }: { users: UserWithWorkload[] }) {
                   <div className="mt-4 space-y-2 text-sm">
                     {u.specialty && (
                       <Badge
-                        className={cn(
-                          "text-xs",
-                          specialtyColors[u.specialty]
-                        )}
+                        className={cn("text-xs", specialtyColors[u.specialty])}
                       >
                         {specialtyLabels[u.specialty]}
                       </Badge>
@@ -218,10 +265,44 @@ export function StaffClient({ users }: { users: UserWithWorkload[] }) {
                     </div>
                   </div>
 
-                  <div className="mt-3 pt-3 border-t">
+                  <div className="mt-3 pt-3 border-t flex items-center justify-between">
                     <Badge className={cn("text-xs", workloadColor)}>
                       {total} tugas aktif
                     </Badge>
+                    {isAdmin && (
+                      <div className="flex gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7"
+                          onClick={() => {
+                            setEditUser(u);
+                            setFormOpen(true);
+                          }}
+                          disabled={pending}
+                        >
+                          <Pencil className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7"
+                          onClick={() => handleToggleActive(u.id, u.name)}
+                          disabled={pending}
+                        >
+                          <UserX className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 text-destructive hover:text-destructive"
+                          onClick={() => handleDelete(u.id, u.name)}
+                          disabled={pending}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -229,6 +310,12 @@ export function StaffClient({ users }: { users: UserWithWorkload[] }) {
           })}
         </div>
       )}
+
+      <StaffFormDialog
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        editData={editUser}
+      />
     </div>
   );
 }

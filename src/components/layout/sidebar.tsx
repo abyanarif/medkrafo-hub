@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -13,9 +14,12 @@ import {
   Image,
   Newspaper,
   X,
+  Lock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useAdmin } from "@/lib/admin-context";
+import { AdminLoginDialog } from "./admin-login-dialog";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -36,6 +40,8 @@ export function Sidebar({
   onClose: () => void;
 }) {
   const pathname = usePathname();
+  const { isAdmin } = useAdmin();
+  const [loginOpen, setLoginOpen] = useState(false);
 
   return (
     <>
@@ -91,12 +97,25 @@ export function Sidebar({
             })}
           </nav>
         </ScrollArea>
-        <div className="border-t p-4">
+        <div className="border-t p-4 space-y-2">
+          {!isAdmin && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full justify-start text-xs text-muted-foreground"
+              onClick={() => setLoginOpen(true)}
+            >
+              <Lock className="mr-2 h-3 w-3" />
+              Admin Mode
+            </Button>
+          )}
           <p className="text-xs text-muted-foreground text-center">
             Dept. Media & Kreatif
           </p>
         </div>
       </aside>
+
+      <AdminLoginDialog open={loginOpen} onOpenChange={setLoginOpen} />
     </>
   );
 }

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Palette, CheckCircle2 } from "lucide-react";
 import { createDesignRequest } from "@/actions/design-request";
+import { toast } from "sonner";
 
 const departments = [
   "Akademik",
@@ -52,6 +53,7 @@ export default function PublicRequestPage() {
         deadline,
       });
       setSubmitted(true);
+      toast.success("Request desain berhasil dikirim!");
     });
   };
 

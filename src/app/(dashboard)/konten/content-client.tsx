@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRole } from "@/lib/role-context";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -109,7 +109,6 @@ export function ContentClient({
   schedules: Schedule[];
   users: User[];
 }) {
-  const { role } = useRole();
   const [isPending, startTransition] = useTransition();
   const [search, setSearch] = useState("");
   const [platformFilter, setPlatformFilter] = useState<string>("ALL");
@@ -127,16 +126,6 @@ export function ContentClient({
   const [postUrl, setPostUrl] = useState("");
   const [picDesignId, setPicDesignId] = useState("");
   const [picCopywriterId, setPicCopywriterId] = useState("");
-
-  if (role === "PEMOHON") {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <p className="text-muted-foreground">
-          Anda tidak memiliki akses ke halaman ini.
-        </p>
-      </div>
-    );
-  }
 
   const filtered = schedules.filter((s) => {
     if (search && !s.title.toLowerCase().includes(search.toLowerCase()))
@@ -195,8 +184,10 @@ export function ContentClient({
 
       if (editing) {
         await updateContent(editing.id, data);
+        toast.success("Jadwal konten diperbarui");
       } else {
         await createContent(data);
+        toast.success("Jadwal konten berhasil dibuat");
       }
       setDialogOpen(false);
       resetForm();
@@ -206,6 +197,7 @@ export function ContentClient({
   const handleDelete = (id: string) => {
     startTransition(async () => {
       await deleteContent(id);
+      toast.success("Jadwal konten dihapus");
     });
   };
 
@@ -324,17 +316,15 @@ export function ContentClient({
                     >
                       <Pencil className="h-3 w-3" />
                     </Button>
-                    {role === "BPH" && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 w-7 p-0"
-                        onClick={() => handleDelete(s.id)}
-                        disabled={isPending}
-                      >
-                        <Trash2 className="h-3 w-3 text-destructive" />
-                      </Button>
-                    )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 w-7 p-0"
+                      onClick={() => handleDelete(s.id)}
+                      disabled={isPending}
+                    >
+                      <Trash2 className="h-3 w-3 text-destructive" />
+                    </Button>
                   </div>
                 </TableCell>
               </TableRow>

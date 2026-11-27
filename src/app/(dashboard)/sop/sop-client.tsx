@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { format } from "date-fns";
-import { useRole } from "@/lib/role-context";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MarkdownRenderer } from "@/components/shared/markdown-renderer";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -45,7 +45,6 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 
 export function SopClient({ documents }: { documents: SopWithUser[] }) {
-  const { role } = useRole();
   const [filter, setFilter] = useState("SEMUA");
   const [selectedId, setSelectedId] = useState<string | null>(
     documents[0]?.id ?? null
@@ -67,8 +66,10 @@ export function SopClient({ documents }: { documents: SopWithUser[] }) {
     startTransition(async () => {
       if (editData) {
         await updateSop(editData.id, formData);
+        toast.success("SOP berhasil diperbarui");
       } else {
         await createSop(formData);
+        toast.success("SOP berhasil ditambahkan");
       }
       setDialogOpen(false);
       setEditData(null);
@@ -79,6 +80,7 @@ export function SopClient({ documents }: { documents: SopWithUser[] }) {
     startTransition(async () => {
       await deleteSop(id);
       if (selectedId === id) setSelectedId(null);
+      toast.success("SOP berhasil dihapus");
     });
   };
 
@@ -91,18 +93,16 @@ export function SopClient({ documents }: { documents: SopWithUser[] }) {
             Standar Operasional Prosedur Media & Kreatif
           </p>
         </div>
-        {role === "BPH" && (
-          <Button
-            size="sm"
-            onClick={() => {
-              setEditData(null);
-              setDialogOpen(true);
-            }}
-          >
-            <Plus className="mr-1.5 h-4 w-4" />
-            Tambah SOP
-          </Button>
-        )}
+        <Button
+          size="sm"
+          onClick={() => {
+            setEditData(null);
+            setDialogOpen(true);
+          }}
+        >
+          <Plus className="mr-1.5 h-4 w-4" />
+          Tambah SOP
+        </Button>
       </div>
 
       <Tabs defaultValue="SEMUA" onValueChange={(v) => setFilter(v ?? "")}>
@@ -134,29 +134,27 @@ export function SopClient({ documents }: { documents: SopWithUser[] }) {
               >
                 <div className="flex w-full items-center justify-between">
                   <span className="font-medium line-clamp-1">{doc.title}</span>
-                  {role === "BPH" && (
-                    <div className="flex gap-1 shrink-0">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setEditData(doc);
-                          setDialogOpen(true);
-                        }}
-                        className="p-1 rounded hover:bg-muted-foreground/20"
-                      >
-                        <Pencil className="h-3 w-3" />
-                      </button>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDelete(doc.id);
-                        }}
-                        className="p-1 rounded hover:bg-destructive/20 text-destructive"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    </div>
-                  )}
+                  <div className="flex gap-1 shrink-0">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditData(doc);
+                        setDialogOpen(true);
+                      }}
+                      className="p-1 rounded hover:bg-muted-foreground/20"
+                    >
+                      <Pencil className="h-3 w-3" />
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete(doc.id);
+                      }}
+                      className="p-1 rounded hover:bg-destructive/20 text-destructive"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge
