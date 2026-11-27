@@ -18,7 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { deleteCalendarEvent } from "@/actions/calendar";
 import { EventDialog } from "./event-dialog";
-import type { CalendarEvent } from "@/generated/prisma/client";
+import type { CalendarEvent } from "@prisma/client";
 
 export default function CalendarView({
   events,

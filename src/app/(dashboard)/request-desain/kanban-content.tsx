@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 import { CalendarDays, User as UserIcon } from "lucide-react";
 import { useRole } from "@/lib/role-context";
 import { updateDesignRequestStatus } from "@/actions/design-request";
-import type { DesignRequestStatus } from "@/generated/prisma/client";
+import type { DesignRequestStatus } from "@prisma/client";
 
 type User = {
   id: string;

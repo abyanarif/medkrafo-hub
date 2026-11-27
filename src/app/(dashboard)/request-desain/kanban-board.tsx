@@ -18,7 +18,7 @@ import { Plus, Kanban, List, Trash2, Eye } from "lucide-react";
 import { RequestFormDialog } from "./request-form-dialog";
 import { RequestDetailDialog } from "./request-detail-dialog";
 import { deleteDesignRequest } from "@/actions/design-request";
-import type { DesignRequestStatus } from "@/generated/prisma/client";
+import type { DesignRequestStatus } from "@prisma/client";
 
 const KanbanContent = dynamic(() => import("./kanban-content"), { ssr: false });
 

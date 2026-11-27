@@ -8,7 +8,7 @@ import {
   type CreateContentInput,
   type UpdateContentInput,
 } from "@/lib/validations/content";
-import type { Platform, ContentStatus } from "@/generated/prisma/client";
+import type { Platform, ContentStatus } from "@prisma/client";
 
 export async function getContentSchedules(filters?: {
   platform?: Platform;

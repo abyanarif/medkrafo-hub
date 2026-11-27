@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createCalendarEvent, updateCalendarEvent } from "@/actions/calendar";
-import type { CalendarEvent } from "@/generated/prisma/client";
+import type { CalendarEvent } from "@prisma/client";
 
 const PRESET_COLORS = [
   { label: "Biru", value: "#3b82f6" },

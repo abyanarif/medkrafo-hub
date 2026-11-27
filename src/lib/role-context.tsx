@@ -7,7 +7,7 @@ import {
   useEffect,
   type ReactNode,
 } from "react";
-import type { Role } from "@/generated/prisma/client";
+import type { Role } from "@prisma/client";
 
 type RoleContextType = {
   role: Role;

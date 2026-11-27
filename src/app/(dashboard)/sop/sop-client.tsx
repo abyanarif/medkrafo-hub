@@ -28,7 +28,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Plus, Pencil, Trash2, FileText } from "lucide-react";
 import { createSop, updateSop, deleteSop } from "@/actions/sop";
-import type { SopDocument, User } from "@/generated/prisma/client";
+import type { SopDocument, User } from "@prisma/client";
 
 type SopWithUser = SopDocument & { updatedBy: User | null };
 

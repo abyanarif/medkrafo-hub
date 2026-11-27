@@ -16,7 +16,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import type { Role, Position, Specialty } from "@/generated/prisma/client";
+import type { Role, Position, Specialty } from "@prisma/client";
 
 type UserWithWorkload = {
   id: string;

@@ -27,7 +27,6 @@ src/
 │   ├── utils.ts            # shadcn cn() utility
 │   └── validations/        # Zod schemas
 ├── actions/                # Server Actions (mutasi data)
-└── generated/prisma/       # Prisma generated client (gitignored)
 
 prisma/
 ├── schema.prisma           # Database schema
@@ -65,6 +64,6 @@ npm run lint                 # ESLint check
   - Kanban: `@hello-pangea/dnd`
   - Moodboard grid: `react-masonry-css`
 - **Import alias:** `@/` = `src/`
-- **Prisma client import:** `import { PrismaClient } from "@/generated/prisma/client"`
-- **Prisma types import:** `import type { Role, ... } from "@/generated/prisma/client"`
+- **Prisma client import:** `import { PrismaClient } from "@prisma/client"`
+- **Prisma types import:** `import type { Role, ... } from "@prisma/client"`
 - **Jangan** commit file `.env`. Gunakan `.env.example` sebagai template.

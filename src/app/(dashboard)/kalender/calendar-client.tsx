@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus } from "lucide-react";
 import { EventDialog } from "./event-dialog";
-import type { CalendarEvent } from "@/generated/prisma/client";
+import type { CalendarEvent } from "@prisma/client";
 
 const CalendarView = dynamic(() => import("./calendar-view"), {
   ssr: false,

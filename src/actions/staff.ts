@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/db";
-import type { Role, Specialty } from "@/generated/prisma/client";
+import type { Role, Specialty } from "@prisma/client";
 
 export async function getUsers(filters?: {
   role?: Role;

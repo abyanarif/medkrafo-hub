@@ -39,7 +39,7 @@ import type {
   User,
   JobdeskStatus,
   Priority,
-} from "@/generated/prisma/client";
+} from "@prisma/client";
 
 type JobdeskWithPic = Jobdesk & { pic: User | null };
 

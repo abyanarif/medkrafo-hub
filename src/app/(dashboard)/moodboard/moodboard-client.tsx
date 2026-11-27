@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Plus, Trash2, Copy, Check, ExternalLink } from "lucide-react";
 import { createMoodboardItem, deleteMoodboardItem } from "@/actions/moodboard";
-import type { MoodboardItem } from "@/generated/prisma/client";
+import type { MoodboardItem } from "@prisma/client";
 
 const breakpointCols = { default: 4, 1100: 3, 700: 2, 500: 1 };
 

@@ -34,7 +34,7 @@ import {
   updateContent,
   deleteContent,
 } from "@/actions/content";
-import type { ContentStatus, Platform } from "@/generated/prisma/client";
+import type { ContentStatus, Platform } from "@prisma/client";
 
 type User = {
   id: string;

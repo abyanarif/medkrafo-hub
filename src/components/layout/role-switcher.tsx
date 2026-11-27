@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Role } from "@/generated/prisma/client";
+import type { Role } from "@prisma/client";
 
 const roleLabels: Record<Role, string> = {
   BPH: "BPH (Admin)",
