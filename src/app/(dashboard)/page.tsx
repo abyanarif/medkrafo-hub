@@ -16,7 +16,8 @@ function formatDate(date: Date) {
   return format(date, "dd MMM yyyy", { locale: id });
 }
 
-async function fetchDashboardData() {
+export const dynamic = "force-dynamic";
+export default async function DashboardPage() {
   const now = new Date();
   const weekEnd = new Date(now.getTime() + 7 * 86400000);
 
@@ -68,61 +69,6 @@ async function fetchDashboardData() {
     }),
   ]);
 
-  return {
-    antreanCount,
-    contentThisWeek,
-    activeJobdesks,
-    nextEvent,
-    urgentDesigns,
-    urgentJobdesks,
-    staffWorkload,
-  };
-}
-
-export const dynamic = "force-dynamic";
-export default async function DashboardPage() {
-  try {
-    const data = await fetchDashboardData();
-    return <DashboardContent {...data} />;
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    const stack = err instanceof Error ? err.stack : "";
-    return (
-      <div style={{ padding: "2rem", fontFamily: "monospace" }}>
-        <h1 style={{ color: "red", fontSize: "1.5rem" }}>
-          Server Error (Dashboard)
-        </h1>
-        <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-all" }}>
-          {msg}
-        </pre>
-        <pre
-          style={{
-            whiteSpace: "pre-wrap",
-            wordBreak: "break-all",
-            fontSize: "0.75rem",
-            opacity: 0.7,
-            marginTop: "1rem",
-          }}
-        >
-          {stack}
-        </pre>
-        <p style={{ marginTop: "1rem" }}>
-          DB URL set: {process.env.DATABASE_URL ? "yes" : "no"}
-        </p>
-      </div>
-    );
-  }
-}
-
-function DashboardContent({
-  antreanCount,
-  contentThisWeek,
-  activeJobdesks,
-  nextEvent,
-  urgentDesigns,
-  urgentJobdesks,
-  staffWorkload,
-}: Awaited<ReturnType<typeof fetchDashboardData>>) {
   const kpis = [
     {
       label: "Antrean Desain",
