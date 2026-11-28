@@ -2,8 +2,9 @@ import { z } from "zod";
 
 export const staffSchema = z.object({
   name: z.string().min(2, "Nama minimal 2 karakter"),
+  username: z.string().min(3, "Username minimal 3 karakter"),
   nim: z.string().optional(),
-  email: z.string().email("Format email tidak valid"),
+  email: z.string().email("Format email tidak valid").optional().or(z.literal("")),
   role: z.enum(["ADMIN", "BPH", "STAFF"]),
   position: z
     .enum([

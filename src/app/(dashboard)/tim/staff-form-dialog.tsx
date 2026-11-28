@@ -26,8 +26,9 @@ import type { Role, Position, Specialty } from "@prisma/client";
 type UserData = {
   id: string;
   name: string;
+  username: string;
   nim: string | null;
-  email: string;
+  email: string | null;
   role: Role;
   position: Position | null;
   specialty: Specialty | null;
@@ -120,16 +121,27 @@ export function StaffFormDialog({
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="staff-email">Email</Label>
-            <Input
-              id="staff-email"
-              name="email"
-              type="email"
-              required
-              defaultValue={editData?.email}
-              placeholder="email@contoh.com"
-            />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="staff-username">Username</Label>
+              <Input
+                id="staff-username"
+                name="username"
+                required
+                defaultValue={editData?.username}
+                placeholder="username"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="staff-email">Email</Label>
+              <Input
+                id="staff-email"
+                name="email"
+                type="email"
+                defaultValue={editData?.email || ""}
+                placeholder="email@contoh.com"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">

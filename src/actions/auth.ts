@@ -14,13 +14,13 @@ export async function login(
   if (!parsed.success) return { success: false, error: "Data tidak valid" };
 
   const user = await prisma.user.findUnique({
-    where: { email: parsed.data.email },
+    where: { username: parsed.data.username },
   });
 
-  if (!user) return { success: false, error: "Email atau password salah" };
+  if (!user) return { success: false, error: "Username atau password salah" };
 
   const valid = await bcrypt.compare(parsed.data.password, user.password);
-  if (!valid) return { success: false, error: "Email atau password salah" };
+  if (!valid) return { success: false, error: "Username atau password salah" };
 
   if (user.accountStatus === "PENDING") {
     return {
@@ -46,7 +46,7 @@ export async function login(
   await createSession({
     userId: user.id,
     name: user.name,
-    email: user.email,
+    username: user.username,
     role: user.role,
   });
 
@@ -60,17 +60,18 @@ export async function register(
   if (!parsed.success) return { success: false, error: "Data tidak valid" };
 
   const existing = await prisma.user.findUnique({
-    where: { email: parsed.data.email },
+    where: { username: parsed.data.username },
   });
-  if (existing) return { success: false, error: "Email sudah terdaftar" };
+  if (existing) return { success: false, error: "Username sudah dipakai" };
 
   const hashed = await bcrypt.hash(parsed.data.password, 10);
 
   await prisma.user.create({
     data: {
       name: parsed.data.name,
+      username: parsed.data.username,
       nim: parsed.data.nim || null,
-      email: parsed.data.email,
+      email: parsed.data.email || null,
       password: hashed,
       role: "STAFF",
       accountStatus: "PENDING",
@@ -85,12 +86,12 @@ export async function register(
 }
 
 export async function requestPasswordReset(
-  email: string
+  username: string
 ): Promise<{ success: boolean; error?: string }> {
-  if (!email) return { success: false, error: "Email harus diisi" };
+  if (!username) return { success: false, error: "Username harus diisi" };
 
-  const user = await prisma.user.findUnique({ where: { email } });
-  if (!user) return { success: false, error: "Email tidak ditemukan" };
+  const user = await prisma.user.findUnique({ where: { username } });
+  if (!user) return { success: false, error: "Username tidak ditemukan" };
 
   await prisma.user.update({
     where: { id: user.id },

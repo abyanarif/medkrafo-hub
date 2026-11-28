@@ -21,6 +21,7 @@ export default function RegisterPage() {
   const [pending, startTransition] = useTransition();
   const [submitted, setSubmitted] = useState(false);
   const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
   const [nim, setNim] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,8 +36,9 @@ export default function RegisterPage() {
     startTransition(async () => {
       const result = await register({
         name,
+        username,
         nim: nim || undefined,
-        email,
+        email: email || undefined,
         password,
         position: position || undefined,
         specialty: specialty || undefined,
@@ -85,16 +87,28 @@ export default function RegisterPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="reg-name">Nama Lengkap *</Label>
+              <Input
+                id="reg-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Nama lengkap"
+                required
+                minLength={2}
+              />
+            </div>
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="reg-name">Nama Lengkap *</Label>
+                <Label htmlFor="reg-username">Username *</Label>
                 <Input
-                  id="reg-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Nama lengkap"
+                  id="reg-username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="username"
                   required
-                  minLength={2}
+                  minLength={3}
                 />
               </div>
               <div className="space-y-2">
@@ -108,29 +122,29 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="reg-email">Email *</Label>
-              <Input
-                id="reg-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="email@contoh.com"
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="reg-password">Password *</Label>
-              <Input
-                id="reg-password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimal 6 karakter"
-                required
-                minLength={6}
-              />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="reg-email">Email (opsional)</Label>
+                <Input
+                  id="reg-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="email@contoh.com"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="reg-password">Password *</Label>
+                <Input
+                  id="reg-password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Min. 6 karakter"
+                  required
+                  minLength={6}
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">

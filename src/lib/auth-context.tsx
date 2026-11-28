@@ -6,7 +6,7 @@ import type { Role } from "@prisma/client";
 export type AuthUser = {
   userId: string;
   name: string;
-  email: string;
+  username: string;
   role: Role;
 };
 

@@ -13,14 +13,14 @@ import { toast } from "sonner";
 export default function ForgotPasswordPage() {
   const [pending, startTransition] = useTransition();
   const [submitted, setSubmitted] = useState(false);
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [error, setError] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     startTransition(async () => {
-      const result = await requestPasswordReset(email);
+      const result = await requestPasswordReset(username);
       if (result.success) {
         setSubmitted(true);
         toast.success("Permintaan reset password terkirim");
@@ -82,13 +82,12 @@ export default function ForgotPasswordPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="fp-email">Email Terdaftar</Label>
+              <Label htmlFor="fp-username">Username</Label>
               <Input
-                id="fp-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="email@contoh.com"
+                id="fp-username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Username terdaftar"
                 required
               />
             </div>

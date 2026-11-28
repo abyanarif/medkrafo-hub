@@ -53,8 +53,9 @@ import type { Role, AccountStatus, Position, Specialty } from "@prisma/client";
 type UserRow = {
   id: string;
   name: string;
+  username: string;
   nim: string | null;
-  email: string;
+  email: string | null;
   role: Role;
   accountStatus: AccountStatus;
   position: Position | null;
@@ -144,10 +145,11 @@ export function AdminClient({
       try {
         await adminCreateUser({
           name: fd.get("name") as string,
-          email: fd.get("email") as string,
+          username: fd.get("username") as string,
           password: fd.get("password") as string,
           role: (fd.get("role") as Role) || "STAFF",
           nim: (fd.get("nim") as string) || undefined,
+          email: (fd.get("email") as string) || undefined,
           position: (fd.get("position") as string) || undefined,
           specialty: (fd.get("specialty") as string) || undefined,
           contact: (fd.get("contact") as string) || undefined,
@@ -265,7 +267,7 @@ export function AdminClient({
                     <div>
                       <p className="font-medium">{u.name}</p>
                       <p className="text-sm text-muted-foreground">
-                        {u.email} {u.nim && `· ${u.nim}`}
+                        @{u.username} {u.nim && `· ${u.nim}`}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {u.contact && `WA: ${u.contact} · `}
@@ -333,7 +335,7 @@ export function AdminClient({
                     <div>
                       <p className="font-medium">{u.name}</p>
                       <p className="text-sm text-muted-foreground">
-                        {u.email} · {u.role}
+                        @{u.username} · {u.role}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         Diminta:{" "}
@@ -402,7 +404,7 @@ export function AdminClient({
               <thead className="bg-muted/50">
                 <tr>
                   <th className="text-left p-3 font-medium">Nama</th>
-                  <th className="text-left p-3 font-medium">Email</th>
+                  <th className="text-left p-3 font-medium">Username</th>
                   <th className="text-left p-3 font-medium">Role</th>
                   <th className="text-left p-3 font-medium">Status</th>
                   <th className="text-left p-3 font-medium">Aktif</th>
@@ -422,7 +424,7 @@ export function AdminClient({
                         )}
                       </div>
                     </td>
-                    <td className="p-3 text-muted-foreground">{u.email}</td>
+                    <td className="p-3 text-muted-foreground">@{u.username}</td>
                     <td className="p-3">
                       <Badge variant="secondary">{u.role}</Badge>
                     </td>
@@ -486,12 +488,18 @@ export function AdminClient({
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="add-email">Email *</Label>
-              <Input id="add-email" name="email" type="email" required />
+              <Label htmlFor="add-username">Username *</Label>
+              <Input id="add-username" name="username" required minLength={3} />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="add-password">Password *</Label>
-              <Input id="add-password" name="password" required minLength={6} />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="add-password">Password *</Label>
+                <Input id="add-password" name="password" required minLength={6} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="add-email">Email</Label>
+                <Input id="add-email" name="email" type="email" />
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -582,8 +590,7 @@ export function AdminClient({
                   id="edit-email"
                   name="email"
                   type="email"
-                  defaultValue={editUser.email}
-                  required
+                  defaultValue={editUser.email || ""}
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">

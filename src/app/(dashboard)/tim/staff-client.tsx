@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import {
   Search,
   Phone,
-  Mail,
+  AtSign,
   Plus,
   Pencil,
   UserX,
@@ -33,8 +33,9 @@ import type { Role, Position, Specialty } from "@prisma/client";
 type UserWithWorkload = {
   id: string;
   name: string;
+  username: string;
   nim: string | null;
-  email: string;
+  email: string | null;
   role: Role;
   position: Position | null;
   division: string | null;
@@ -254,8 +255,8 @@ export function StaffClient({ users }: { users: UserWithWorkload[] }) {
                     )}
                     <div className="flex flex-col gap-1 text-xs text-muted-foreground pt-1">
                       <span className="flex items-center gap-1.5">
-                        <Mail className="h-3 w-3" />
-                        {u.email}
+                        <AtSign className="h-3 w-3" />
+                        {u.username}
                       </span>
                       {u.contact && (
                         <span className="flex items-center gap-1.5">

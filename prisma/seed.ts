@@ -24,6 +24,7 @@ async function main() {
   await prisma.user.create({
     data: {
       name: "Admin Medkrafo",
+      username: "admin",
       email: "admin@medkrafo.org",
       password: adminPassword,
       role: "ADMIN",
@@ -37,6 +38,7 @@ async function main() {
   const kadep = await prisma.user.create({
     data: {
       name: "Ahmad Fauzan",
+      username: "fauzan",
       email: "fauzan@medkrafo.org",
       password: defaultPassword,
       role: "BPH",
@@ -53,6 +55,7 @@ async function main() {
   const wakadep = await prisma.user.create({
     data: {
       name: "Siti Nurhaliza",
+      username: "siti",
       email: "siti@medkrafo.org",
       password: defaultPassword,
       role: "BPH",
@@ -68,6 +71,7 @@ async function main() {
   const sekretaris = await prisma.user.create({
     data: {
       name: "Rizky Pratama",
+      username: "rizky",
       email: "rizky@medkrafo.org",
       password: defaultPassword,
       role: "BPH",
@@ -83,6 +87,7 @@ async function main() {
   const bendahara = await prisma.user.create({
     data: {
       name: "Dina Maharani",
+      username: "dina",
       email: "dina@medkrafo.org",
       password: defaultPassword,
       role: "BPH",
@@ -98,6 +103,7 @@ async function main() {
   const staffDesign1 = await prisma.user.create({
     data: {
       name: "Bayu Aditya",
+      username: "bayu",
       email: "bayu@medkrafo.org",
       password: defaultPassword,
       role: "STAFF",
@@ -113,6 +119,7 @@ async function main() {
   const staffDesign2 = await prisma.user.create({
     data: {
       name: "Citra Dewi",
+      username: "citra",
       email: "citra@medkrafo.org",
       password: defaultPassword,
       role: "STAFF",
@@ -128,6 +135,7 @@ async function main() {
   const staffVideo = await prisma.user.create({
     data: {
       name: "Eko Saputra",
+      username: "eko",
       email: "eko@medkrafo.org",
       password: defaultPassword,
       role: "STAFF",
@@ -143,6 +151,7 @@ async function main() {
   const staffFoto = await prisma.user.create({
     data: {
       name: "Farah Aulia",
+      username: "farah",
       email: "farah@medkrafo.org",
       password: defaultPassword,
       role: "STAFF",
@@ -158,6 +167,7 @@ async function main() {
   const staffCopy = await prisma.user.create({
     data: {
       name: "Galih Ramadhan",
+      username: "galih",
       email: "galih@medkrafo.org",
       password: defaultPassword,
       role: "STAFF",
@@ -173,6 +183,7 @@ async function main() {
   const staffDesign3 = await prisma.user.create({
     data: {
       name: "Hana Safitri",
+      username: "hana",
       email: "hana@medkrafo.org",
       password: defaultPassword,
       role: "STAFF",

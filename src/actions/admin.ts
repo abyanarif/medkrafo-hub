@@ -66,25 +66,27 @@ export async function resetUserPassword(userId: string, newPassword: string) {
 
 export async function adminCreateUser(data: {
   name: string;
-  email: string;
+  username: string;
   password: string;
   role: Role;
   nim?: string;
+  email?: string;
   position?: string;
   specialty?: string;
   contact?: string;
 }) {
   await requireAdmin();
   const existing = await prisma.user.findUnique({
-    where: { email: data.email },
+    where: { username: data.username },
   });
-  if (existing) throw new Error("Email sudah terdaftar");
+  if (existing) throw new Error("Username sudah dipakai");
 
   const hashed = await bcrypt.hash(data.password, 10);
   await prisma.user.create({
     data: {
       name: data.name,
-      email: data.email,
+      username: data.username,
+      email: data.email || null,
       password: hashed,
       role: data.role,
       accountStatus: "APPROVED",
@@ -165,6 +167,7 @@ export async function getAllUsersAdmin() {
     select: {
       id: true,
       name: true,
+      username: true,
       nim: true,
       email: true,
       role: true,

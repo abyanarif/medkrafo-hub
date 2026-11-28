@@ -7,7 +7,7 @@ const SECRET = process.env.SESSION_SECRET || "medkrafo-session-hmac-secret-2024"
 export type SessionPayload = {
   userId: string;
   name: string;
-  email: string;
+  username: string;
   role: Role;
 };
 

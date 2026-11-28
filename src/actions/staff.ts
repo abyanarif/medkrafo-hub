@@ -43,8 +43,9 @@ export async function createUser(formData: FormData) {
 
   const raw = {
     name: formData.get("name") as string,
+    username: formData.get("username") as string,
     nim: (formData.get("nim") as string) || undefined,
-    email: formData.get("email") as string,
+    email: (formData.get("email") as string) || undefined,
     role: formData.get("role") as string,
     position: (formData.get("position") as string) || undefined,
     specialty: (formData.get("specialty") as string) || undefined,
@@ -59,8 +60,9 @@ export async function createUser(formData: FormData) {
   await prisma.user.create({
     data: {
       name: parsed.name,
+      username: parsed.username,
       nim: parsed.nim || null,
-      email: parsed.email,
+      email: parsed.email || null,
       password: defaultPassword,
       role: parsed.role as Role,
       accountStatus: "APPROVED",
@@ -81,8 +83,9 @@ export async function updateUser(id: string, formData: FormData) {
 
   const raw = {
     name: formData.get("name") as string,
+    username: formData.get("username") as string,
     nim: (formData.get("nim") as string) || undefined,
-    email: formData.get("email") as string,
+    email: (formData.get("email") as string) || undefined,
     role: formData.get("role") as string,
     position: (formData.get("position") as string) || undefined,
     specialty: (formData.get("specialty") as string) || undefined,
@@ -96,8 +99,9 @@ export async function updateUser(id: string, formData: FormData) {
     where: { id },
     data: {
       name: parsed.name,
+      username: parsed.username,
       nim: parsed.nim || null,
-      email: parsed.email,
+      email: parsed.email || null,
       role: parsed.role as Role,
       position: parsed.position as never,
       specialty: parsed.specialty as never,
