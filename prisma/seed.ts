@@ -1,9 +1,16 @@
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 async function main() {
+  const defaultPassword = await bcrypt.hash("medkrafo123", 10);
+  const adminPassword = await bcrypt.hash(
+    process.env.ADMIN_PASSWORD || "admin123",
+    10
+  );
+
   // Clean existing data
   await prisma.moodboardItem.deleteMany();
   await prisma.sopDocument.deleteMany();
@@ -13,12 +20,27 @@ async function main() {
   await prisma.jobdesk.deleteMany();
   await prisma.user.deleteMany();
 
+  // ── Admin Account ───────────────────────────────────
+  await prisma.user.create({
+    data: {
+      name: "Admin Medkrafo",
+      email: "admin@medkrafo.org",
+      password: adminPassword,
+      role: "ADMIN",
+      accountStatus: "APPROVED",
+      division: "Media & Kreatif",
+      isActive: true,
+    },
+  });
+
   // ── Users: BPH ───────────────────────────────────────
   const kadep = await prisma.user.create({
     data: {
       name: "Ahmad Fauzan",
       email: "fauzan@medkrafo.org",
+      password: defaultPassword,
       role: "BPH",
+      accountStatus: "APPROVED",
       position: "KADEP",
       division: "Media & Kreatif",
       specialty: "DESAIN_GRAFIS",
@@ -32,7 +54,9 @@ async function main() {
     data: {
       name: "Siti Nurhaliza",
       email: "siti@medkrafo.org",
+      password: defaultPassword,
       role: "BPH",
+      accountStatus: "APPROVED",
       position: "WAKADEP",
       division: "Media & Kreatif",
       specialty: "VIDEO_EDITOR",
@@ -45,7 +69,9 @@ async function main() {
     data: {
       name: "Rizky Pratama",
       email: "rizky@medkrafo.org",
+      password: defaultPassword,
       role: "BPH",
+      accountStatus: "APPROVED",
       position: "SEKRETARIS",
       division: "Media & Kreatif",
       specialty: "COPYWRITER",
@@ -58,7 +84,9 @@ async function main() {
     data: {
       name: "Dina Maharani",
       email: "dina@medkrafo.org",
+      password: defaultPassword,
       role: "BPH",
+      accountStatus: "APPROVED",
       position: "BENDAHARA",
       division: "Media & Kreatif",
       contact: "081234567893",
@@ -71,7 +99,9 @@ async function main() {
     data: {
       name: "Bayu Aditya",
       email: "bayu@medkrafo.org",
+      password: defaultPassword,
       role: "STAFF",
+      accountStatus: "APPROVED",
       position: "STAFF_AHLI",
       division: "Media & Kreatif",
       specialty: "DESAIN_GRAFIS",
@@ -84,7 +114,9 @@ async function main() {
     data: {
       name: "Citra Dewi",
       email: "citra@medkrafo.org",
+      password: defaultPassword,
       role: "STAFF",
+      accountStatus: "APPROVED",
       position: "STAFF_MUDA",
       division: "Media & Kreatif",
       specialty: "DESAIN_GRAFIS",
@@ -97,7 +129,9 @@ async function main() {
     data: {
       name: "Eko Saputra",
       email: "eko@medkrafo.org",
+      password: defaultPassword,
       role: "STAFF",
+      accountStatus: "APPROVED",
       position: "STAFF_AHLI",
       division: "Media & Kreatif",
       specialty: "VIDEO_EDITOR",
@@ -110,7 +144,9 @@ async function main() {
     data: {
       name: "Farah Aulia",
       email: "farah@medkrafo.org",
+      password: defaultPassword,
       role: "STAFF",
+      accountStatus: "APPROVED",
       position: "STAFF_MUDA",
       division: "Media & Kreatif",
       specialty: "FOTOGRAFER",
@@ -123,7 +159,9 @@ async function main() {
     data: {
       name: "Galih Ramadhan",
       email: "galih@medkrafo.org",
+      password: defaultPassword,
       role: "STAFF",
+      accountStatus: "APPROVED",
       position: "STAFF_MUDA",
       division: "Media & Kreatif",
       specialty: "COPYWRITER",
@@ -136,7 +174,9 @@ async function main() {
     data: {
       name: "Hana Safitri",
       email: "hana@medkrafo.org",
+      password: defaultPassword,
       role: "STAFF",
+      accountStatus: "APPROVED",
       position: "STAFF_MUDA",
       division: "Media & Kreatif",
       specialty: "DESAIN_GRAFIS",
@@ -404,7 +444,6 @@ async function main() {
   // ── Calendar Events ───────────────────────────────────
   await prisma.calendarEvent.createMany({
     data: [
-      // Medkrafo internal
       {
         title: "Deadline Reels Workshop IoT",
         startDate: new Date("2026-12-10"),
@@ -451,7 +490,6 @@ async function main() {
         scope: "MEDKRAFO",
         colorCode: "#f59e0b",
       },
-      // Departemen / organisasi besar
       {
         title: "Rapat Pleno BEM",
         description: "Rapat pleno seluruh departemen",

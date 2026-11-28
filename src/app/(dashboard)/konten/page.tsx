@@ -9,7 +9,7 @@ export default async function KontenPage() {
       orderBy: { publishDate: "asc" },
     }),
     prisma.user.findMany({
-      where: { role: { in: ["BPH", "STAFF"] }, isActive: true },
+      where: { role: { in: ["ADMIN", "BPH", "STAFF"] }, isActive: true, accountStatus: "APPROVED" },
       orderBy: { name: "asc" },
     }),
   ]);

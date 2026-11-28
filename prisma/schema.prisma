@@ -11,9 +11,16 @@ datasource db {
 // ── Enums ──────────────────────────────────────────────
 
 enum Role {
+  ADMIN
   BPH
   STAFF
   PEMOHON
+}
+
+enum AccountStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 enum Position {
@@ -83,19 +90,23 @@ enum SopCategory {
 // ── Models ─────────────────────────────────────────────
 
 model User {
-  id          String     @id @default(cuid())
-  name        String
-  nim         String?
-  email       String     @unique
-  role        Role       @default(STAFF)
-  position    Position?
-  division    String?
-  specialty   Specialty?
-  contact     String?
-  avatarUrl   String?
-  isActive    Boolean    @default(true)
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  id               String        @id @default(cuid())
+  name             String
+  nim              String?
+  email            String        @unique
+  password         String
+  role             Role          @default(STAFF)
+  accountStatus    AccountStatus @default(PENDING)
+  position         Position?
+  division         String?
+  specialty        Specialty?
+  contact          String?
+  avatarUrl        String?
+  isActive         Boolean       @default(true)
+  resetRequested   Boolean       @default(false)
+  resetRequestedAt DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
   assignedJobdesks   Jobdesk[]        @relation("JobdeskPIC")
   assignedDesigns    DesignRequest[]   @relation("DesignPIC")

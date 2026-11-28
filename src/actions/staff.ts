@@ -1,8 +1,9 @@
 "use server";
 
+import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { verifyAdmin } from "@/lib/admin";
+import { getSession } from "@/lib/session";
 import { staffSchema } from "@/lib/validations/staff";
 import type { Role, Specialty } from "@prisma/client";
 
@@ -23,7 +24,7 @@ export async function getUsers(filters?: {
 
 export async function getUsersWithWorkload() {
   return prisma.user.findMany({
-    where: { role: { in: ["BPH", "STAFF"] } },
+    where: { role: { in: ["ADMIN", "BPH", "STAFF"] }, accountStatus: "APPROVED" },
     include: {
       _count: {
         select: {
@@ -37,7 +38,8 @@ export async function getUsersWithWorkload() {
 }
 
 export async function createUser(formData: FormData) {
-  if (!(await verifyAdmin())) throw new Error("Unauthorized");
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") throw new Error("Unauthorized");
 
   const raw = {
     name: formData.get("name") as string,
@@ -52,12 +54,16 @@ export async function createUser(formData: FormData) {
 
   const parsed = staffSchema.parse(raw);
 
+  const defaultPassword = await bcrypt.hash("medkrafo123", 10);
+
   await prisma.user.create({
     data: {
       name: parsed.name,
       nim: parsed.nim || null,
       email: parsed.email,
+      password: defaultPassword,
       role: parsed.role as Role,
+      accountStatus: "APPROVED",
       position: parsed.position as never,
       specialty: parsed.specialty as never,
       contact: parsed.contact || null,
@@ -70,7 +76,8 @@ export async function createUser(formData: FormData) {
 }
 
 export async function updateUser(id: string, formData: FormData) {
-  if (!(await verifyAdmin())) throw new Error("Unauthorized");
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") throw new Error("Unauthorized");
 
   const raw = {
     name: formData.get("name") as string,
@@ -104,7 +111,8 @@ export async function updateUser(id: string, formData: FormData) {
 }
 
 export async function toggleUserActive(id: string) {
-  if (!(await verifyAdmin())) throw new Error("Unauthorized");
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") throw new Error("Unauthorized");
 
   const user = await prisma.user.findUnique({ where: { id } });
   if (!user) throw new Error("User not found");
@@ -119,7 +127,8 @@ export async function toggleUserActive(id: string) {
 }
 
 export async function deleteUser(id: string) {
-  if (!(await verifyAdmin())) throw new Error("Unauthorized");
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") throw new Error("Unauthorized");
   await prisma.user.delete({ where: { id } });
   revalidatePath("/tim");
   revalidatePath("/");

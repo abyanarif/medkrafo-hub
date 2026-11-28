@@ -24,7 +24,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { useAdmin } from "@/lib/admin-context";
+import { useAuth } from "@/lib/auth-context";
 import { toggleUserActive, deleteUser } from "@/actions/staff";
 import { StaffFormDialog } from "./staff-form-dialog";
 import { toast } from "sonner";
@@ -76,7 +76,8 @@ const specialtyColors: Record<Specialty, string> = {
 };
 
 export function StaffClient({ users }: { users: UserWithWorkload[] }) {
-  const { isAdmin } = useAdmin();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "ADMIN";
   const [search, setSearch] = useState("");
   const [filterRole, setFilterRole] = useState("ALL");
   const [filterSpecialty, setFilterSpecialty] = useState("ALL");

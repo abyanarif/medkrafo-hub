@@ -142,6 +142,7 @@ export function StaffFormDialog({
                 <SelectContent>
                   <SelectItem value="BPH">BPH</SelectItem>
                   <SelectItem value="STAFF">Staff</SelectItem>
+                  <SelectItem value="ADMIN">Admin</SelectItem>
                 </SelectContent>
               </Select>
             </div>

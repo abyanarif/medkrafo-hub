@@ -1,25 +1,34 @@
 "use client";
 
-import { Menu, Moon, Sun, LogOut, ShieldCheck } from "lucide-react";
+import { Menu, Moon, Sun, LogOut } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useAdmin } from "@/lib/admin-context";
-import { logoutAdmin } from "@/actions/admin";
+import { useAuth } from "@/lib/auth-context";
+import { logout } from "@/actions/auth";
 import { toast } from "sonner";
+
+const roleBadgeColor: Record<string, string> = {
+  ADMIN: "bg-emerald-600 text-white hover:bg-emerald-700",
+  BPH: "bg-blue-600 text-white hover:bg-blue-700",
+  STAFF: "bg-purple-600 text-white hover:bg-purple-700",
+  PEMOHON: "bg-gray-600 text-white hover:bg-gray-700",
+};
 
 export function Header({ onMenuClick }: { onMenuClick: () => void }) {
   const { theme, setTheme } = useTheme();
-  const { isAdmin, setAdmin, refresh } = useAdmin();
+  const { user } = useAuth();
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   const handleLogout = () => {
     startTransition(async () => {
-      await logoutAdmin();
-      setAdmin(false);
-      refresh();
-      toast.info("Logout admin berhasil");
+      await logout();
+      toast.info("Logout berhasil");
+      router.push("/login");
+      router.refresh();
     });
   };
 
@@ -36,12 +45,14 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
 
       <div className="flex-1" />
 
-      {isAdmin && (
-        <div className="flex items-center gap-2">
-          <Badge className="bg-emerald-600 text-white hover:bg-emerald-700">
-            <ShieldCheck className="mr-1 h-3 w-3" />
-            Admin Aktif
-          </Badge>
+      {user && (
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2">
+            <span className="text-sm font-medium">{user.name}</span>
+            <Badge className={roleBadgeColor[user.role] || ""}>
+              {user.role}
+            </Badge>
+          </div>
           <Button
             variant="ghost"
             size="sm"

@@ -56,7 +56,7 @@ export default async function DashboardPage() {
       take: 5,
     }),
     prisma.user.findMany({
-      where: { role: { in: ["BPH", "STAFF"] }, isActive: true },
+      where: { role: { in: ["ADMIN", "BPH", "STAFF"] }, isActive: true, accountStatus: "APPROVED" },
       include: {
         _count: {
           select: {

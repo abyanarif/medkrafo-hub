@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -14,12 +13,11 @@ import {
   Image,
   Newspaper,
   X,
-  Lock,
+  ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useAdmin } from "@/lib/admin-context";
-import { AdminLoginDialog } from "./admin-login-dialog";
+import { useAuth } from "@/lib/auth-context";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -40,8 +38,7 @@ export function Sidebar({
   onClose: () => void;
 }) {
   const pathname = usePathname();
-  const { isAdmin } = useAdmin();
-  const [loginOpen, setLoginOpen] = useState(false);
+  const { user } = useAuth();
 
   return (
     <>
@@ -95,27 +92,29 @@ export function Sidebar({
                 </Link>
               );
             })}
+            {user?.role === "ADMIN" && (
+              <Link
+                href="/admin"
+                onClick={onClose}
+                className={cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  pathname.startsWith("/admin")
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Panel Admin
+              </Link>
+            )}
           </nav>
         </ScrollArea>
-        <div className="border-t p-4 space-y-2">
-          {!isAdmin && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full justify-start text-xs text-muted-foreground"
-              onClick={() => setLoginOpen(true)}
-            >
-              <Lock className="mr-2 h-3 w-3" />
-              Admin Mode
-            </Button>
-          )}
+        <div className="border-t p-4">
           <p className="text-xs text-muted-foreground text-center">
             Dept. Media & Kreatif
           </p>
         </div>
       </aside>
-
-      <AdminLoginDialog open={loginOpen} onOpenChange={setLoginOpen} />
     </>
   );
 }

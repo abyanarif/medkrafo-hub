@@ -29,8 +29,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Plus, Trash2, Copy, Check, ExternalLink } from "lucide-react";
+import { Plus, Trash2, Copy, Check, ExternalLink, Upload, Image } from "lucide-react";
 import { createMoodboardItem, deleteMoodboardItem } from "@/actions/moodboard";
+import { uploadFile, MAX_FILE_SIZE } from "@/lib/supabase";
 import type { MoodboardItem } from "@prisma/client";
 
 const breakpointCols = { default: 4, 1100: 3, 700: 2, 500: 1 };
@@ -42,6 +43,10 @@ export function MoodboardClient({ items }: { items: MoodboardItem[] }) {
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [paletteInput, setPaletteInput] = useState("");
+  const [imageMode, setImageMode] = useState<"upload" | "url">("upload");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [filePreview, setFilePreview] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   const categories = ["Semua", ...Array.from(new Set(items.map((i) => i.category)))];
   const filtered =
@@ -51,6 +56,18 @@ export function MoodboardClient({ items }: { items: MoodboardItem[] }) {
     await navigator.clipboard.writeText(hex);
     setCopiedHex(hex);
     setTimeout(() => setCopiedHex(null), 1500);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > MAX_FILE_SIZE) {
+      toast.error("Ukuran file melebihi batas maksimum 5MB");
+      e.target.value = "";
+      return;
+    }
+    setSelectedFile(file);
+    setFilePreview(URL.createObjectURL(file));
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -63,10 +80,25 @@ export function MoodboardClient({ items }: { items: MoodboardItem[] }) {
     formData.set("colorPalette", JSON.stringify(colors));
 
     startTransition(async () => {
-      await createMoodboardItem(formData);
-      setDialogOpen(false);
-      setPaletteInput("");
-      toast.success("Item moodboard berhasil ditambahkan");
+      try {
+        if (imageMode === "upload" && selectedFile) {
+          setUploading(true);
+          const publicUrl = await uploadFile(selectedFile, "moodboard");
+          formData.set("imageUrl", publicUrl);
+          setUploading(false);
+        }
+
+        await createMoodboardItem(formData);
+        setDialogOpen(false);
+        setPaletteInput("");
+        setSelectedFile(null);
+        setFilePreview(null);
+        setImageMode("upload");
+        toast.success("Item moodboard berhasil ditambahkan");
+      } catch (err) {
+        setUploading(false);
+        toast.error(err instanceof Error ? err.message : "Gagal mengupload file");
+      }
     });
   };
 
@@ -279,14 +311,51 @@ export function MoodboardClient({ items }: { items: MoodboardItem[] }) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="mb-imageUrl">URL Gambar</Label>
-              <Input
-                id="mb-imageUrl"
-                name="imageUrl"
-                type="url"
-                required
-                placeholder="https://..."
-              />
+              <Label>Gambar</Label>
+              <div className="flex gap-1 mb-2">
+                <Button
+                  type="button"
+                  variant={imageMode === "upload" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setImageMode("upload")}
+                >
+                  <Upload className="mr-1.5 h-3.5 w-3.5" />
+                  Upload File
+                </Button>
+                <Button
+                  type="button"
+                  variant={imageMode === "url" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setImageMode("url")}
+                >
+                  <Image className="mr-1.5 h-3.5 w-3.5" />
+                  URL
+                </Button>
+              </div>
+              {imageMode === "upload" ? (
+                <>
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    required={!selectedFile}
+                  />
+                  <p className="text-xs text-muted-foreground">Maks. 5MB (JPG, PNG, WebP)</p>
+                  {filePreview && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={filePreview} alt="Preview" className="mt-2 h-24 rounded-md object-cover" />
+                  )}
+                  <input type="hidden" name="imageUrl" value="" />
+                </>
+              ) : (
+                <Input
+                  id="mb-imageUrl"
+                  name="imageUrl"
+                  type="url"
+                  required
+                  placeholder="https://..."
+                />
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="mb-sourceUrl">URL Sumber (Opsional)</Label>
@@ -335,8 +404,8 @@ export function MoodboardClient({ items }: { items: MoodboardItem[] }) {
               />
             </div>
             <DialogFooter>
-              <Button type="submit" disabled={pending} size="sm">
-                {pending ? "Menyimpan..." : "Tambah Item"}
+              <Button type="submit" disabled={pending || uploading} size="sm">
+                {uploading ? "Mengupload..." : pending ? "Menyimpan..." : "Tambah Item"}
               </Button>
             </DialogFooter>
           </form>

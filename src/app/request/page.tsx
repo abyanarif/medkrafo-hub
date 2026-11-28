@@ -13,8 +13,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Palette, CheckCircle2 } from "lucide-react";
+import { Palette, CheckCircle2, Upload, Link } from "lucide-react";
 import { createDesignRequest } from "@/actions/design-request";
+import { uploadFile, MAX_FILE_SIZE } from "@/lib/supabase";
 import { toast } from "sonner";
 
 const departments = [
@@ -39,21 +40,47 @@ export default function PublicRequestPage() {
   const [brief, setBrief] = useState("");
   const [referenceUrl, setReferenceUrl] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [refMode, setRefMode] = useState<"url" | "upload">("url");
+  const [refFile, setRefFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const handleRefFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > MAX_FILE_SIZE) {
+      toast.error("Ukuran file melebihi batas maksimum 5MB");
+      e.target.value = "";
+      return;
+    }
+    setRefFile(file);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     startTransition(async () => {
-      await createDesignRequest({
-        title,
-        requesterName,
-        requesterDept,
-        format: format || undefined,
-        brief,
-        referenceUrl: referenceUrl || undefined,
-        deadline,
-      });
-      setSubmitted(true);
-      toast.success("Request desain berhasil dikirim!");
+      try {
+        let finalRefUrl = referenceUrl || undefined;
+        if (refMode === "upload" && refFile) {
+          setUploading(true);
+          finalRefUrl = await uploadFile(refFile, "references");
+          setUploading(false);
+        }
+
+        await createDesignRequest({
+          title,
+          requesterName,
+          requesterDept,
+          format: format || undefined,
+          brief,
+          referenceUrl: finalRefUrl,
+          deadline,
+        });
+        setSubmitted(true);
+        toast.success("Request desain berhasil dikirim!");
+      } catch (err) {
+        setUploading(false);
+        toast.error(err instanceof Error ? err.message : "Gagal mengupload file");
+      }
     });
   };
 
@@ -158,14 +185,45 @@ export default function PublicRequestPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="ref">Link Referensi</Label>
-              <Input
-                id="ref"
-                value={referenceUrl}
-                onChange={(e) => setReferenceUrl(e.target.value)}
-                placeholder="https://..."
-                type="url"
-              />
+              <Label>Referensi (Opsional)</Label>
+              <div className="flex gap-1 mb-2">
+                <Button
+                  type="button"
+                  variant={refMode === "url" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setRefMode("url")}
+                >
+                  <Link className="mr-1.5 h-3.5 w-3.5" />
+                  URL
+                </Button>
+                <Button
+                  type="button"
+                  variant={refMode === "upload" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setRefMode("upload")}
+                >
+                  <Upload className="mr-1.5 h-3.5 w-3.5" />
+                  Upload
+                </Button>
+              </div>
+              {refMode === "url" ? (
+                <Input
+                  id="ref"
+                  value={referenceUrl}
+                  onChange={(e) => setReferenceUrl(e.target.value)}
+                  placeholder="https://..."
+                  type="url"
+                />
+              ) : (
+                <>
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleRefFileChange}
+                  />
+                  <p className="text-xs text-muted-foreground">Maks. 5MB (JPG, PNG, WebP)</p>
+                </>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -182,8 +240,8 @@ export default function PublicRequestPage() {
               </p>
             </div>
 
-            <Button type="submit" className="w-full" disabled={isPending}>
-              {isPending ? "Mengirim..." : "Kirim Request Desain"}
+            <Button type="submit" className="w-full" disabled={isPending || uploading}>
+              {uploading ? "Mengupload..." : isPending ? "Mengirim..." : "Kirim Request Desain"}
             </Button>
           </form>
         </CardContent>

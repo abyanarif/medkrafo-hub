@@ -9,7 +9,7 @@ export default async function RequestDesainPage() {
       orderBy: { createdAt: "desc" },
     }),
     prisma.user.findMany({
-      where: { role: { in: ["BPH", "STAFF"] }, isActive: true },
+      where: { role: { in: ["ADMIN", "BPH", "STAFF"] }, isActive: true, accountStatus: "APPROVED" },
       orderBy: { name: "asc" },
     }),
   ]);

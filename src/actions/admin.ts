@@ -1,47 +1,181 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { getAdminToken, verifyAdmin } from "@/lib/admin";
+import bcrypt from "bcryptjs";
+import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/db";
+import { getSession } from "@/lib/session";
+import type { Role } from "@prisma/client";
 
-export async function loginAdmin(
-  username: string,
-  password: string
-): Promise<{ success: boolean; error?: string }> {
-  const envUser = process.env.ADMIN_USERNAME || "admin";
-  const envPass = process.env.ADMIN_PASSWORD || "";
-
-  if (username !== envUser || password !== envPass) {
-    return { success: false, error: "Username atau password salah" };
+async function requireAdmin() {
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") {
+    throw new Error("Unauthorized: Admin only");
   }
-
-  const token = await getAdminToken(username);
-  const cookieStore = await cookies();
-
-  cookieStore.set("admin-token", token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 60 * 60 * 24,
-    path: "/",
-  });
-
-  cookieStore.set("admin-active", "1", {
-    httpOnly: false,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 60 * 60 * 24,
-    path: "/",
-  });
-
-  return { success: true };
+  return session;
 }
 
-export async function logoutAdmin() {
-  const cookieStore = await cookies();
-  cookieStore.delete("admin-token");
-  cookieStore.delete("admin-active");
+export async function getPendingUsers() {
+  await requireAdmin();
+  return prisma.user.findMany({
+    where: { accountStatus: "PENDING" },
+    orderBy: { createdAt: "desc" },
+  });
 }
 
-export async function checkAdminSession(): Promise<boolean> {
-  return verifyAdmin();
+export async function getResetRequests() {
+  await requireAdmin();
+  return prisma.user.findMany({
+    where: { resetRequested: true },
+    orderBy: { resetRequestedAt: "desc" },
+  });
+}
+
+export async function approveUser(userId: string, role: Role = "STAFF") {
+  await requireAdmin();
+  await prisma.user.update({
+    where: { id: userId },
+    data: { accountStatus: "APPROVED", role },
+  });
+  revalidatePath("/admin");
+  revalidatePath("/tim");
+}
+
+export async function rejectUser(userId: string) {
+  await requireAdmin();
+  await prisma.user.update({
+    where: { id: userId },
+    data: { accountStatus: "REJECTED" },
+  });
+  revalidatePath("/admin");
+}
+
+export async function resetUserPassword(userId: string, newPassword: string) {
+  await requireAdmin();
+  if (newPassword.length < 6) throw new Error("Password minimal 6 karakter");
+  const hashed = await bcrypt.hash(newPassword, 10);
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      password: hashed,
+      resetRequested: false,
+      resetRequestedAt: null,
+    },
+  });
+  revalidatePath("/admin");
+}
+
+export async function adminCreateUser(data: {
+  name: string;
+  email: string;
+  password: string;
+  role: Role;
+  nim?: string;
+  position?: string;
+  specialty?: string;
+  contact?: string;
+}) {
+  await requireAdmin();
+  const existing = await prisma.user.findUnique({
+    where: { email: data.email },
+  });
+  if (existing) throw new Error("Email sudah terdaftar");
+
+  const hashed = await bcrypt.hash(data.password, 10);
+  await prisma.user.create({
+    data: {
+      name: data.name,
+      email: data.email,
+      password: hashed,
+      role: data.role,
+      accountStatus: "APPROVED",
+      nim: data.nim || null,
+      position: data.position as never,
+      specialty: data.specialty as never,
+      contact: data.contact || null,
+      division: "Media & Kreatif",
+    },
+  });
+  revalidatePath("/admin");
+  revalidatePath("/tim");
+}
+
+export async function adminUpdateUser(
+  userId: string,
+  data: {
+    name?: string;
+    email?: string;
+    role?: Role;
+    position?: string;
+    specialty?: string;
+    contact?: string;
+    isActive?: boolean;
+  }
+) {
+  await requireAdmin();
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      ...(data.name !== undefined && { name: data.name }),
+      ...(data.email !== undefined && { email: data.email }),
+      ...(data.role !== undefined && { role: data.role }),
+      ...(data.position !== undefined && { position: data.position as never }),
+      ...(data.specialty !== undefined && {
+        specialty: data.specialty as never,
+      }),
+      ...(data.contact !== undefined && { contact: data.contact }),
+      ...(data.isActive !== undefined && { isActive: data.isActive }),
+    },
+  });
+  revalidatePath("/admin");
+  revalidatePath("/tim");
+}
+
+export async function adminDeleteUser(userId: string) {
+  await requireAdmin();
+  await prisma.user.delete({ where: { id: userId } });
+  revalidatePath("/admin");
+  revalidatePath("/tim");
+}
+
+export async function adminDeleteItem(
+  model: "designRequest" | "contentSchedule" | "calendarEvent" | "sopDocument" | "moodboardItem" | "jobdesk",
+  id: string
+) {
+  await requireAdmin();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  await (prisma[model] as any).delete({ where: { id } });
+  revalidatePath("/");
+}
+
+export async function getAdminStats() {
+  await requireAdmin();
+  const [pending, resetRequests, totalUsers, activeUsers] = await Promise.all([
+    prisma.user.count({ where: { accountStatus: "PENDING" } }),
+    prisma.user.count({ where: { resetRequested: true } }),
+    prisma.user.count(),
+    prisma.user.count({ where: { isActive: true, accountStatus: "APPROVED" } }),
+  ]);
+  return { pending, resetRequests, totalUsers, activeUsers };
+}
+
+export async function getAllUsersAdmin() {
+  await requireAdmin();
+  return prisma.user.findMany({
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      name: true,
+      nim: true,
+      email: true,
+      role: true,
+      accountStatus: true,
+      position: true,
+      specialty: true,
+      contact: true,
+      isActive: true,
+      resetRequested: true,
+      resetRequestedAt: true,
+      createdAt: true,
+    },
+  });
 }
