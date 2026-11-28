@@ -19,6 +19,17 @@ async function main() {
   await prisma.designRequest.deleteMany();
   await prisma.jobdesk.deleteMany();
   await prisma.user.deleteMany();
+  await prisma.role.deleteMany();
+
+  // ── Roles ───────────────────────────────────────────
+  await prisma.role.createMany({
+    data: [
+      { name: "ADMIN", label: "Admin", color: "emerald", isCore: true, isInternal: true, order: 0 },
+      { name: "BPH", label: "BPH", color: "blue", isCore: false, isInternal: true, order: 1 },
+      { name: "STAFF", label: "Staff", color: "purple", isCore: false, isInternal: true, order: 2 },
+      { name: "PEMOHON", label: "Pemohon", color: "gray", isCore: false, isInternal: false, order: 3 },
+    ],
+  });
 
   // ── Admin Account ───────────────────────────────────
   await prisma.user.create({

@@ -1,13 +1,14 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { Role } from "@prisma/client";
 
 export type AuthUser = {
   userId: string;
   name: string;
   username: string;
-  role: Role;
+  role: string;
+  roleLabel?: string;
+  roleColor?: string;
 };
 
 type AuthContextType = {

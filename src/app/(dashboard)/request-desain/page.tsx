@@ -1,15 +1,17 @@
 import { prisma } from "@/lib/db";
+import { getInternalRoleNames } from "@/actions/roles";
 import { KanbanBoard } from "./kanban-board";
 
 export const dynamic = "force-dynamic";
 export default async function RequestDesainPage() {
+  const internalRoles = await getInternalRoleNames();
   const [designRequests, users] = await Promise.all([
     prisma.designRequest.findMany({
       include: { pic: true },
       orderBy: { createdAt: "desc" },
     }),
     prisma.user.findMany({
-      where: { role: { in: ["ADMIN", "BPH", "STAFF"] }, isActive: true, accountStatus: "APPROVED" },
+      where: { role: { in: internalRoles }, isActive: true, accountStatus: "APPROVED" },
       orderBy: { name: "asc" },
     }),
   ]);

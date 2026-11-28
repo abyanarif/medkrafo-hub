@@ -4,8 +4,6 @@ import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
-import type { Role } from "@prisma/client";
-
 async function requireAdmin() {
   const session = await getSession();
   if (!session || session.role !== "ADMIN") {
@@ -30,7 +28,7 @@ export async function getResetRequests() {
   });
 }
 
-export async function approveUser(userId: string, role: Role = "STAFF") {
+export async function approveUser(userId: string, role = "STAFF") {
   await requireAdmin();
   await prisma.user.update({
     where: { id: userId },
@@ -68,7 +66,7 @@ export async function adminCreateUser(data: {
   name: string;
   username: string;
   password: string;
-  role: Role;
+  role: string;
   nim?: string;
   email?: string;
   position?: string;
@@ -106,7 +104,7 @@ export async function adminUpdateUser(
   data: {
     name?: string;
     email?: string;
-    role?: Role;
+    role?: string;
     position?: string;
     specialty?: string;
     contact?: string;

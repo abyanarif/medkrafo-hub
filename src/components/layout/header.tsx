@@ -8,14 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/auth-context";
 import { logout } from "@/actions/auth";
+import { getRoleBadgeClass } from "@/lib/role-colors";
 import { toast } from "sonner";
-
-const roleBadgeColor: Record<string, string> = {
-  ADMIN: "bg-emerald-600 text-white hover:bg-emerald-700",
-  BPH: "bg-blue-600 text-white hover:bg-blue-700",
-  STAFF: "bg-purple-600 text-white hover:bg-purple-700",
-  PEMOHON: "bg-gray-600 text-white hover:bg-gray-700",
-};
 
 export function Header({ onMenuClick }: { onMenuClick: () => void }) {
   const { theme, setTheme } = useTheme();
@@ -49,8 +43,8 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
         <div className="flex items-center gap-3">
           <div className="hidden sm:flex items-center gap-2">
             <span className="text-sm font-medium">{user.name}</span>
-            <Badge className={roleBadgeColor[user.role] || ""}>
-              {user.role}
+            <Badge className={getRoleBadgeClass(user.roleColor)}>
+              {user.roleLabel || user.role}
             </Badge>
           </div>
           <Button

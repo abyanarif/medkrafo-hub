@@ -5,10 +5,11 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { staffSchema } from "@/lib/validations/staff";
-import type { Role, Specialty } from "@prisma/client";
+import { getInternalRoleNames } from "@/actions/roles";
+import type { Specialty } from "@prisma/client";
 
 export async function getUsers(filters?: {
-  role?: Role;
+  role?: string;
   specialty?: Specialty;
   isActive?: boolean;
 }) {
@@ -23,8 +24,9 @@ export async function getUsers(filters?: {
 }
 
 export async function getUsersWithWorkload() {
+  const internalRoles = await getInternalRoleNames();
   return prisma.user.findMany({
-    where: { role: { in: ["ADMIN", "BPH", "STAFF"] }, accountStatus: "APPROVED" },
+    where: { role: { in: internalRoles }, accountStatus: "APPROVED" },
     include: {
       _count: {
         select: {
@@ -64,7 +66,7 @@ export async function createUser(formData: FormData) {
       nim: parsed.nim || null,
       email: parsed.email || null,
       password: defaultPassword,
-      role: parsed.role as Role,
+      role: parsed.role,
       accountStatus: "APPROVED",
       position: parsed.position as never,
       specialty: parsed.specialty as never,
@@ -102,7 +104,7 @@ export async function updateUser(id: string, formData: FormData) {
       username: parsed.username,
       nim: parsed.nim || null,
       email: parsed.email || null,
-      role: parsed.role as Role,
+      role: parsed.role,
       position: parsed.position as never,
       specialty: parsed.specialty as never,
       contact: parsed.contact || null,

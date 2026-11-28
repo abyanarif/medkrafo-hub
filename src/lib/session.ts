@@ -1,5 +1,4 @@
 import { cookies } from "next/headers";
-import type { Role } from "@prisma/client";
 
 const SESSION_COOKIE = "medkrafo-session";
 const SECRET = process.env.SESSION_SECRET || "medkrafo-session-hmac-secret-2024";
@@ -8,7 +7,7 @@ export type SessionPayload = {
   userId: string;
   name: string;
   username: string;
-  role: Role;
+  role: string;
 };
 
 async function signWeb(payload: string): Promise<string> {

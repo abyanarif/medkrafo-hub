@@ -28,7 +28,9 @@ import { useAuth } from "@/lib/auth-context";
 import { toggleUserActive, deleteUser } from "@/actions/staff";
 import { StaffFormDialog } from "./staff-form-dialog";
 import { toast } from "sonner";
-import type { Role, Position, Specialty } from "@prisma/client";
+import type { Position, Specialty } from "@prisma/client";
+
+type RoleOption = { name: string; label: string };
 
 type UserWithWorkload = {
   id: string;
@@ -36,7 +38,7 @@ type UserWithWorkload = {
   username: string;
   nim: string | null;
   email: string | null;
-  role: Role;
+  role: string;
   position: Position | null;
   division: string | null;
   specialty: Specialty | null;
@@ -76,7 +78,7 @@ const specialtyColors: Record<Specialty, string> = {
     "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
 };
 
-export function StaffClient({ users }: { users: UserWithWorkload[] }) {
+export function StaffClient({ users, roles }: { users: UserWithWorkload[]; roles: RoleOption[] }) {
   const { user } = useAuth();
   const isAdmin = user?.role === "ADMIN";
   const [search, setSearch] = useState("");
@@ -157,8 +159,11 @@ export function StaffClient({ users }: { users: UserWithWorkload[] }) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="ALL">Semua Role</SelectItem>
-            <SelectItem value="BPH">BPH</SelectItem>
-            <SelectItem value="STAFF">Staff</SelectItem>
+            {roles.map((r) => (
+              <SelectItem key={r.name} value={r.name}>
+                {r.label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
         <Select
@@ -317,6 +322,7 @@ export function StaffClient({ users }: { users: UserWithWorkload[] }) {
         open={formOpen}
         onOpenChange={setFormOpen}
         editData={editUser}
+        roles={roles}
       />
     </div>
   );

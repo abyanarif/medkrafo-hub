@@ -5,7 +5,7 @@ export const staffSchema = z.object({
   username: z.string().min(3, "Username minimal 3 karakter"),
   nim: z.string().optional(),
   email: z.string().email("Format email tidak valid").optional().or(z.literal("")),
-  role: z.enum(["ADMIN", "BPH", "STAFF"]),
+  role: z.string().min(1, "Role wajib dipilih"),
   position: z
     .enum([
       "KADEP",

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { getInternalRoleNames } from "@/actions/roles";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
 import {
@@ -20,6 +21,8 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
   const now = new Date();
   const weekEnd = new Date(now.getTime() + 7 * 86400000);
+
+  const internalRoles = await getInternalRoleNames();
 
   const [
     antreanCount,
@@ -56,7 +59,7 @@ export default async function DashboardPage() {
       take: 5,
     }),
     prisma.user.findMany({
-      where: { role: { in: ["ADMIN", "BPH", "STAFF"] }, isActive: true, accountStatus: "APPROVED" },
+      where: { role: { in: internalRoles }, isActive: true, accountStatus: "APPROVED" },
       include: {
         _count: {
           select: {

@@ -21,7 +21,9 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { createUser, updateUser } from "@/actions/staff";
 import { toast } from "sonner";
-import type { Role, Position, Specialty } from "@prisma/client";
+import type { Position, Specialty } from "@prisma/client";
+
+type RoleOption = { name: string; label: string };
 
 type UserData = {
   id: string;
@@ -29,7 +31,7 @@ type UserData = {
   username: string;
   nim: string | null;
   email: string | null;
-  role: Role;
+  role: string;
   position: Position | null;
   specialty: Specialty | null;
   contact: string | null;
@@ -40,13 +42,15 @@ export function StaffFormDialog({
   open,
   onOpenChange,
   editData,
+  roles,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   editData?: UserData | null;
+  roles: RoleOption[];
 }) {
   const [pending, startTransition] = useTransition();
-  const [role, setRole] = useState(editData?.role || "STAFF");
+  const [role, setRole] = useState<string>(editData?.role || "STAFF");
   const [position, setPosition] = useState(editData?.position || "");
   const [specialty, setSpecialty] = useState(editData?.specialty || "");
   const [isActive, setIsActive] = useState(editData?.isActive ?? true);
@@ -147,14 +151,16 @@ export function StaffFormDialog({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Role</Label>
-              <Select value={role} onValueChange={(v) => setRole((v ?? "STAFF") as Role)}>
+              <Select value={role} onValueChange={(v) => setRole(v ?? "STAFF")}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="BPH">BPH</SelectItem>
-                  <SelectItem value="STAFF">Staff</SelectItem>
-                  <SelectItem value="ADMIN">Admin</SelectItem>
+                  {roles.map((r) => (
+                    <SelectItem key={r.name} value={r.name}>
+                      {r.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
