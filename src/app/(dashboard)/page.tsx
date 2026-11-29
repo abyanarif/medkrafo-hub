@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { getInternalRoleNames } from "@/actions/roles";
+import { getOperationalRoleNames } from "@/actions/roles";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
 import {
@@ -22,7 +22,7 @@ export default async function DashboardPage() {
   const now = new Date();
   const weekEnd = new Date(now.getTime() + 7 * 86400000);
 
-  const internalRoles = await getInternalRoleNames();
+  const internalRoles = await getOperationalRoleNames();
 
   const [
     antreanCount,

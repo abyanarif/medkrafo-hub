@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { AuthProvider } from "@/lib/auth-context";
+import { getActiveAnnouncements } from "@/actions/announcements";
 
 export default async function DashboardLayout({
   children,
@@ -12,10 +13,13 @@ export default async function DashboardLayout({
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const roleData = await prisma.role.findUnique({
-    where: { name: session.role },
-    select: { label: true, color: true },
-  });
+  const [roleData, announcements] = await Promise.all([
+    prisma.role.findUnique({
+      where: { name: session.role },
+      select: { label: true, color: true },
+    }),
+    getActiveAnnouncements(),
+  ]);
 
   const user = {
     ...session,
@@ -25,7 +29,9 @@ export default async function DashboardLayout({
 
   return (
     <AuthProvider user={user}>
-      <DashboardShell>{children}</DashboardShell>
+      <DashboardShell announcements={JSON.parse(JSON.stringify(announcements))}>
+        {children}
+      </DashboardShell>
     </AuthProvider>
   );
 }

@@ -4,6 +4,8 @@ import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { createAuditLog } from "@/actions/audit-log";
+
 async function requireAdmin() {
   const session = await getSession();
   if (!session || session.role !== "ADMIN") {
@@ -34,6 +36,7 @@ export async function approveUser(userId: string, role = "STAFF") {
     where: { id: userId },
     data: { accountStatus: "APPROVED", role },
   });
+  await createAuditLog({ action: "APPROVE_USER", entityType: "user", entityId: userId, details: `Role: ${role}` });
   revalidatePath("/admin");
   revalidatePath("/tim");
 }
@@ -44,6 +47,7 @@ export async function rejectUser(userId: string) {
     where: { id: userId },
     data: { accountStatus: "REJECTED" },
   });
+  await createAuditLog({ action: "REJECT_USER", entityType: "user", entityId: userId });
   revalidatePath("/admin");
 }
 
@@ -59,6 +63,7 @@ export async function resetUserPassword(userId: string, newPassword: string) {
       resetRequestedAt: null,
     },
   });
+  await createAuditLog({ action: "RESET_PASSWORD", entityType: "user", entityId: userId });
   revalidatePath("/admin");
 }
 
@@ -95,6 +100,7 @@ export async function adminCreateUser(data: {
       division: "Media & Kreatif",
     },
   });
+  await createAuditLog({ action: "CREATE_USER", entityType: "user", details: `Username: ${data.username}, Role: ${data.role}` });
   revalidatePath("/admin");
   revalidatePath("/tim");
 }
@@ -126,6 +132,7 @@ export async function adminUpdateUser(
       ...(data.isActive !== undefined && { isActive: data.isActive }),
     },
   });
+  await createAuditLog({ action: "UPDATE_USER", entityType: "user", entityId: userId });
   revalidatePath("/admin");
   revalidatePath("/tim");
 }
@@ -133,6 +140,7 @@ export async function adminUpdateUser(
 export async function adminDeleteUser(userId: string) {
   await requireAdmin();
   await prisma.user.delete({ where: { id: userId } });
+  await createAuditLog({ action: "DELETE_USER", entityType: "user", entityId: userId });
   revalidatePath("/admin");
   revalidatePath("/tim");
 }
@@ -144,6 +152,7 @@ export async function adminDeleteItem(
   await requireAdmin();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   await (prisma[model] as any).delete({ where: { id } });
+  await createAuditLog({ action: "DELETE_ITEM", entityType: model, entityId: id });
   revalidatePath("/");
 }
 

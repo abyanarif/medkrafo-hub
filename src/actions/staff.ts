@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { staffSchema } from "@/lib/validations/staff";
-import { getInternalRoleNames } from "@/actions/roles";
+import { getOperationalRoleNames } from "@/actions/roles";
 import type { Specialty } from "@prisma/client";
 
 export async function getUsers(filters?: {
@@ -24,9 +24,9 @@ export async function getUsers(filters?: {
 }
 
 export async function getUsersWithWorkload() {
-  const internalRoles = await getInternalRoleNames();
+  const operationalRoles = await getOperationalRoleNames();
   return prisma.user.findMany({
-    where: { role: { in: internalRoles }, accountStatus: "APPROVED" },
+    where: { role: { in: operationalRoles }, accountStatus: "APPROVED" },
     include: {
       _count: {
         select: {

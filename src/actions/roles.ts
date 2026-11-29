@@ -25,11 +25,21 @@ export async function getInternalRoleNames(): Promise<string[]> {
   return roles.map((r) => r.name);
 }
 
+export async function getOperationalRoleNames(): Promise<string[]> {
+  const roles = await prisma.role.findMany({
+    where: { isInternal: true, isOperational: true },
+    select: { name: true },
+    orderBy: { order: "asc" },
+  });
+  return roles.map((r) => r.name);
+}
+
 export async function createRole(data: {
   name: string;
   label: string;
   color: string;
   isInternal: boolean;
+  isOperational?: boolean;
 }) {
   await requireAdmin();
 
@@ -47,6 +57,7 @@ export async function createRole(data: {
       label: data.label,
       color: data.color || "gray",
       isInternal: data.isInternal,
+      isOperational: data.isOperational ?? true,
       order: (maxOrder._max.order ?? -1) + 1,
     },
   });
@@ -60,6 +71,7 @@ export async function updateRole(
     label?: string;
     color?: string;
     isInternal?: boolean;
+    isOperational?: boolean;
     order?: number;
   }
 ) {
@@ -74,6 +86,7 @@ export async function updateRole(
       ...(data.label !== undefined && { label: data.label }),
       ...(data.color !== undefined && { color: data.color }),
       ...(data.isInternal !== undefined && { isInternal: data.isInternal }),
+      ...(data.isOperational !== undefined && { isOperational: data.isOperational }),
       ...(data.order !== undefined && { order: data.order }),
     },
   });

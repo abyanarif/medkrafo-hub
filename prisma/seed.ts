@@ -12,6 +12,9 @@ async function main() {
   );
 
   // Clean existing data
+  await prisma.auditLog.deleteMany();
+  await prisma.announcement.deleteMany();
+  await prisma.systemSetting.deleteMany();
   await prisma.moodboardItem.deleteMany();
   await prisma.sopDocument.deleteMany();
   await prisma.calendarEvent.deleteMany();
@@ -24,10 +27,19 @@ async function main() {
   // ── Roles ───────────────────────────────────────────
   await prisma.role.createMany({
     data: [
-      { name: "ADMIN", label: "Admin", color: "emerald", isCore: true, isInternal: true, order: 0 },
-      { name: "BPH", label: "BPH", color: "blue", isCore: false, isInternal: true, order: 1 },
-      { name: "STAFF", label: "Staff", color: "purple", isCore: false, isInternal: true, order: 2 },
-      { name: "PEMOHON", label: "Pemohon", color: "gray", isCore: false, isInternal: false, order: 3 },
+      { name: "ADMIN", label: "Admin", color: "emerald", isCore: true, isInternal: true, isOperational: false, order: 0 },
+      { name: "BPH", label: "BPH", color: "blue", isCore: false, isInternal: true, isOperational: true, order: 1 },
+      { name: "STAFF", label: "Staff", color: "purple", isCore: false, isInternal: true, isOperational: true, order: 2 },
+      { name: "PEMOHON", label: "Pemohon", color: "gray", isCore: false, isInternal: false, isOperational: false, order: 3 },
+    ],
+  });
+
+  // ── System Settings ─────────────────────────────────
+  await prisma.systemSetting.createMany({
+    data: [
+      { key: "admin_whatsapp", value: "6281234567890" },
+      { key: "org_name", value: "UKM Kesehatan" },
+      { key: "org_department", value: "Departemen Media & Kreatif" },
     ],
   });
 
@@ -694,6 +706,29 @@ Semua konten wajib diarsipkan di Google Drive departemen dalam folder tahun/bula
         imageUrl: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=400",
         colorPalette: ["#ff6b6b", "#feca57", "#48dbfb", "#ff9ff3"],
         notes: "Warna pop retro untuk konten fun & interaktif",
+      },
+    ],
+  });
+
+  // ── Announcements ──────────────────────────────────
+  const admin = await prisma.user.findFirst({ where: { role: "ADMIN" } });
+  await prisma.announcement.createMany({
+    data: [
+      {
+        title: "Selamat Datang di Medkrafo Hub!",
+        message: "Platform ERP baru untuk Departemen Media & Kreatif. Silakan eksplorasi fitur-fitur yang tersedia.",
+        type: "INFO",
+        isActive: true,
+        createdById: admin?.id ?? null,
+      },
+      {
+        title: "Deadline Submit Konten Desember",
+        message: "Seluruh konten untuk bulan Desember harus sudah masuk sebelum tanggal 20 Desember 2026.",
+        type: "WARNING",
+        isActive: true,
+        startsAt: new Date("2026-12-01"),
+        endsAt: new Date("2026-12-20"),
+        createdById: admin?.id ?? null,
       },
     ],
   });

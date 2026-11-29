@@ -80,7 +80,54 @@ enum SopCategory {
   INVENTARIS_ALAT
 }
 
+enum AnnouncementType {
+  INFO
+  WARNING
+  URGENT
+}
+
 // ── Models ─────────────────────────────────────────────
+
+model SystemSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("system_settings")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  action     String
+  entityType String?
+  entityId   String?
+  userId     String?
+  userName   String?
+  details    String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@map("audit_logs")
+}
+
+model Announcement {
+  id          String           @id @default(cuid())
+  title       String
+  message     String
+  type        AnnouncementType @default(INFO)
+  isActive    Boolean          @default(true)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdById String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  createdBy User? @relation("AnnouncementCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@map("announcements")
+}
 
 model User {
   id               String        @id @default(cuid())
@@ -107,6 +154,7 @@ model User {
   contentAsDesigner  ContentSchedule[] @relation("ContentDesigner")
   contentAsCopywriter ContentSchedule[] @relation("ContentCopywriter")
   sopUpdates         SopDocument[]     @relation("SopUpdater")
+  announcements      Announcement[]    @relation("AnnouncementCreator")
 
   @@map("users")
 }
@@ -216,15 +264,16 @@ model MoodboardItem {
 }
 
 model Role {
-  id         String   @id @default(cuid())
-  name       String   @unique
-  label      String
-  color      String   @default("gray")
-  isCore     Boolean  @default(false)
-  isInternal Boolean  @default(true)
-  order      Int      @default(0)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id            String   @id @default(cuid())
+  name          String   @unique
+  label         String
+  color         String   @default("gray")
+  isCore        Boolean  @default(false)
+  isInternal    Boolean  @default(true)
+  isOperational Boolean  @default(true)
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@map("roles")
 }
