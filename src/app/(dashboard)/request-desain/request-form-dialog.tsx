@@ -21,24 +21,14 @@ import {
 import { createDesignRequest } from "@/actions/design-request";
 import { toast } from "sonner";
 
-const departments = [
-  "Akademik",
-  "Keilmuan",
-  "Sosial & Masyarakat",
-  "PSDM",
-  "Media & Kreatif",
-  "Kepanitiaan",
-  "BEM",
-  "Himpunan",
-  "Lainnya",
-];
-
 export function RequestFormDialog({
   open,
   onOpenChange,
+  departments,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  departments: string[];
 }) {
   const [isPending, startTransition] = useTransition();
   const [title, setTitle] = useState("");

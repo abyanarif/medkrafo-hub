@@ -23,6 +23,7 @@ async function main() {
   await prisma.jobdesk.deleteMany();
   await prisma.user.deleteMany();
   await prisma.role.deleteMany();
+  await prisma.department.deleteMany();
 
   // ── Roles ───────────────────────────────────────────
   await prisma.role.createMany({
@@ -34,12 +35,28 @@ async function main() {
     ],
   });
 
+  // ── Departments ──────────────────────────────────────
+  await prisma.department.createMany({
+    data: [
+      { name: "Akademik", order: 0 },
+      { name: "Keilmuan", order: 1 },
+      { name: "Sosial & Masyarakat", order: 2 },
+      { name: "PSDM", order: 3 },
+      { name: "Media & Kreatif", order: 4 },
+      { name: "Kepanitiaan", order: 5 },
+      { name: "BEM", order: 6 },
+      { name: "Himpunan", order: 7 },
+      { name: "Lainnya", order: 8 },
+    ],
+  });
+
   // ── System Settings ─────────────────────────────────
   await prisma.systemSetting.createMany({
     data: [
       { key: "admin_whatsapp", value: "6281234567890" },
       { key: "org_name", value: "UKM Kesehatan" },
       { key: "org_department", value: "Departemen Media & Kreatif" },
+      { key: "jobdesk_categories", value: "Desain Poster, Video Reels, Dokumentasi Event, Copywriting, Lainnya" },
     ],
   });
 

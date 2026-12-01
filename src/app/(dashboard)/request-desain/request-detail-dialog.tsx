@@ -254,7 +254,7 @@ export function RequestDetailDialog({
                   <div className="space-y-1">
                     <Label className="text-xs">PIC</Label>
                     <Select
-                      defaultValue={request.picId ?? ""}
+                      defaultValue={request.picId ?? undefined}
                       onValueChange={(v) => {
                         setPicId(v ?? "");
                         handleEditInit();

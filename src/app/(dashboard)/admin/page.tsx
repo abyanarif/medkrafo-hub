@@ -1,6 +1,7 @@
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { getAllDepartments } from "@/actions/departments";
 import { AdminClient } from "./admin-client";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ export default async function AdminPage() {
   const session = await getSession();
   if (!session || session.role !== "ADMIN") redirect("/");
 
-  const [pendingUsers, resetRequests, allUsers, stats, roles, settings, announcements, auditLogs] =
+  const [pendingUsers, resetRequests, allUsers, stats, roles, settings, announcements, auditLogs, departments] =
     await Promise.all([
       prisma.user.findMany({
         where: { accountStatus: "PENDING" },
@@ -63,6 +64,7 @@ export default async function AdminPage() {
         orderBy: { createdAt: "desc" },
         take: 50,
       }),
+      getAllDepartments(),
     ]);
 
   return (
@@ -75,6 +77,7 @@ export default async function AdminPage() {
       settings={JSON.parse(JSON.stringify(settings))}
       announcements={JSON.parse(JSON.stringify(announcements))}
       auditLogs={JSON.parse(JSON.stringify(auditLogs))}
+      departments={JSON.parse(JSON.stringify(departments))}
     />
   );
 }

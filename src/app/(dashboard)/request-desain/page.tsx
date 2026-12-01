@@ -1,11 +1,12 @@
 import { prisma } from "@/lib/db";
 import { getOperationalRoleNames } from "@/actions/roles";
+import { getDepartments } from "@/actions/departments";
 import { KanbanBoard } from "./kanban-board";
 
 export const dynamic = "force-dynamic";
 export default async function RequestDesainPage() {
   const operationalRoles = await getOperationalRoleNames();
-  const [designRequests, users] = await Promise.all([
+  const [designRequests, users, departments] = await Promise.all([
     prisma.designRequest.findMany({
       include: { pic: true },
       orderBy: { createdAt: "desc" },
@@ -14,6 +15,7 @@ export default async function RequestDesainPage() {
       where: { role: { in: operationalRoles }, isActive: true, accountStatus: "APPROVED" },
       orderBy: { name: "asc" },
     }),
+    getDepartments(),
   ]);
 
   return (
@@ -27,6 +29,7 @@ export default async function RequestDesainPage() {
       <KanbanBoard
         designRequests={JSON.parse(JSON.stringify(designRequests))}
         users={JSON.parse(JSON.stringify(users))}
+        departments={departments.map((d) => d.name)}
       />
     </div>
   );

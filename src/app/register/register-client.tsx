@@ -138,10 +138,12 @@ export function RegisterClient({
                 <Input
                   id="reg-username"
                   value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  onChange={(e) => setUsername(e.target.value.replace(/\s/g, ""))}
                   placeholder="username"
                   required
                   minLength={3}
+                  pattern="^[a-zA-Z0-9._-]+$"
+                  title="Hanya boleh huruf, angka, titik, dash, underscore"
                 />
               </div>
               <div className="space-y-2">

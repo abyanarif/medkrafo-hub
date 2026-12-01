@@ -17,6 +17,7 @@ import {
   Megaphone,
   ScrollText,
   Save,
+  Building2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -60,6 +61,11 @@ import {
   updateAnnouncement,
   deleteAnnouncement,
 } from "@/actions/announcements";
+import {
+  createDepartment,
+  updateDepartment,
+  deleteDepartment,
+} from "@/actions/departments";
 import { getRoleBadgeClass, ROLE_COLOR_OPTIONS } from "@/lib/role-colors";
 import { toast } from "sonner";
 import type { AccountStatus, Position, Specialty } from "@prisma/client";
@@ -110,6 +116,13 @@ type AnnouncementRow = {
   createdAt: string;
 };
 
+type DepartmentRow = {
+  id: string;
+  name: string;
+  order: number;
+  isActive: boolean;
+};
+
 type AuditLogRow = {
   id: string;
   action: string;
@@ -140,6 +153,7 @@ const KNOWN_SETTINGS = [
   { key: "admin_whatsapp", label: "Nomor WhatsApp Admin", placeholder: "6281234567890" },
   { key: "org_name", label: "Nama Organisasi", placeholder: "UKM Kesehatan" },
   { key: "org_department", label: "Nama Departemen", placeholder: "Departemen Media & Kreatif" },
+  { key: "jobdesk_categories", label: "Kategori Jobdesk (pisahkan dengan koma)", placeholder: "Desain Poster, Video Reels, Dokumentasi Event, Copywriting, Lainnya" },
 ];
 
 export function AdminClient({
@@ -151,6 +165,7 @@ export function AdminClient({
   settings,
   announcements,
   auditLogs,
+  departments,
 }: {
   pendingUsers: UserRow[];
   resetRequests: UserRow[];
@@ -160,6 +175,7 @@ export function AdminClient({
   settings: SettingRow[];
   announcements: AnnouncementRow[];
   auditLogs: AuditLogRow[];
+  departments: DepartmentRow[];
 }) {
   const [pending, startTransition] = useTransition();
   const [approveRoles, setApproveRoles] = useState<Record<string, string>>({});
@@ -390,6 +406,49 @@ export function AdminClient({
     });
   };
 
+  // ── Handlers: Departments ─────────────────────────
+  const [deptDialogOpen, setDeptDialogOpen] = useState(false);
+  const [editDept, setEditDept] = useState<DepartmentRow | null>(null);
+  const [newDeptName, setNewDeptName] = useState("");
+
+  const handleAddDept = () => {
+    if (!newDeptName.trim()) { toast.error("Nama departemen tidak boleh kosong"); return; }
+    startTransition(async () => {
+      try {
+        await createDepartment(newDeptName.trim());
+        setNewDeptName("");
+        toast.success("Departemen ditambahkan");
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Gagal menambahkan");
+      }
+    });
+  };
+
+  const handleUpdateDept = (dept: DepartmentRow, data: { name?: string; isActive?: boolean }) => {
+    startTransition(async () => {
+      try {
+        await updateDepartment(dept.id, data);
+        setEditDept(null);
+        setDeptDialogOpen(false);
+        toast.success("Departemen diperbarui");
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Gagal memperbarui");
+      }
+    });
+  };
+
+  const handleDeleteDept = (dept: DepartmentRow) => {
+    if (!confirm(`Hapus departemen "${dept.name}"?`)) return;
+    startTransition(async () => {
+      try {
+        await deleteDepartment(dept.id);
+        toast.success("Departemen dihapus");
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Gagal menghapus");
+      }
+    });
+  };
+
   // ── Utilities ────────────────────────────────────
   const statusColor = (s: AccountStatus) =>
     s === "APPROVED"
@@ -468,6 +527,7 @@ export function AdminClient({
           <TabsTrigger value="reset">Reset Password {stats.resetRequests > 0 && `(${stats.resetRequests})`}</TabsTrigger>
           <TabsTrigger value="members">Semua Anggota</TabsTrigger>
           <TabsTrigger value="roles">Kelola Role</TabsTrigger>
+          <TabsTrigger value="departments">Departemen</TabsTrigger>
           <TabsTrigger value="settings">Pengaturan Sistem</TabsTrigger>
           <TabsTrigger value="announcements">Pengumuman</TabsTrigger>
           <TabsTrigger value="audit">Activity Log</TabsTrigger>
@@ -644,6 +704,94 @@ export function AdminClient({
           </div>
         </TabsContent>
 
+        {/* ── Departemen ──────────────────────────── */}
+        <TabsContent value="departments" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Building2 className="h-4 w-4" />
+                Kelola Departemen
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-end gap-3">
+                <div className="flex-1 space-y-1.5">
+                  <Label>Tambah Departemen Baru</Label>
+                  <Input
+                    value={newDeptName}
+                    onChange={(e) => setNewDeptName(e.target.value)}
+                    placeholder="Nama departemen"
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleAddDept(); } }}
+                  />
+                </div>
+                <Button size="sm" onClick={handleAddDept} disabled={pending}>
+                  <Plus className="mr-1.5 h-3.5 w-3.5" />Tambah
+                </Button>
+              </div>
+              <div className="rounded-md border">
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/50">
+                    <tr>
+                      <th className="text-left p-3 font-medium">Nama Departemen</th>
+                      <th className="text-left p-3 font-medium">Status</th>
+                      <th className="text-right p-3 font-medium">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {departments.length === 0 ? (
+                      <tr><td colSpan={3} className="p-6 text-center text-muted-foreground">Belum ada departemen.</td></tr>
+                    ) : (
+                      departments.map((d) => (
+                        <tr key={d.id} className="border-t">
+                          <td className="p-3 font-medium">{d.name}</td>
+                          <td className="p-3">
+                            <Badge variant="outline" className={d.isActive ? "border-green-300 text-green-600 dark:border-green-700 dark:text-green-400" : "text-gray-500"}>
+                              {d.isActive ? "Aktif" : "Nonaktif"}
+                            </Badge>
+                          </td>
+                          <td className="p-3 text-right">
+                            <div className="flex justify-end gap-1">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleUpdateDept(d, { isActive: !d.isActive })}
+                                disabled={pending}
+                              >
+                                {d.isActive ? "Nonaktifkan" : "Aktifkan"}
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7"
+                                onClick={() => { setEditDept(d); setDeptDialogOpen(true); }}
+                                disabled={pending}
+                              >
+                                <Pencil className="h-3 w-3" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7 text-destructive hover:text-destructive"
+                                onClick={() => handleDeleteDept(d)}
+                                disabled={pending}
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Departemen digunakan di form request desain. Sesuaikan dengan kepengurusan yang ada.
+              </p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         {/* ── Pengaturan Sistem ─────────────────────── */}
         <TabsContent value="settings" className="space-y-4">
           <Card>
@@ -781,7 +929,7 @@ export function AdminClient({
               <div className="space-y-2"><Label htmlFor="add-name">Nama Lengkap *</Label><Input id="add-name" name="name" required /></div>
               <div className="space-y-2"><Label htmlFor="add-nim">NIM / ID</Label><Input id="add-nim" name="nim" /></div>
             </div>
-            <div className="space-y-2"><Label htmlFor="add-username">Username *</Label><Input id="add-username" name="username" required minLength={3} /></div>
+            <div className="space-y-2"><Label htmlFor="add-username">Username *</Label><Input id="add-username" name="username" required minLength={3} pattern="^[a-zA-Z0-9._\-]+$" title="Hanya boleh huruf, angka, titik, dash, underscore" onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/\s/g, ""); }} /></div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2"><Label htmlFor="add-password">Password *</Label><Input id="add-password" name="password" required minLength={6} /></div>
               <div className="space-y-2"><Label htmlFor="add-email">Email</Label><Input id="add-email" name="email" type="email" /></div>
@@ -915,6 +1063,25 @@ export function AdminClient({
               <Button type="submit" disabled={pending}>{pending ? "Menyimpan..." : editRole ? "Simpan" : "Tambah"}</Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── Edit Department Dialog ─────────────────── */}
+      <Dialog open={deptDialogOpen} onOpenChange={(o) => { if (!o) { setDeptDialogOpen(false); setEditDept(null); } }}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader><DialogTitle>Edit Departemen</DialogTitle></DialogHeader>
+          {editDept && (
+            <form onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); handleUpdateDept(editDept, { name: fd.get("name") as string }); }} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="dept-name">Nama Departemen</Label>
+                <Input id="dept-name" name="name" defaultValue={editDept.name} required minLength={2} />
+              </div>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => { setDeptDialogOpen(false); setEditDept(null); }}>Batal</Button>
+                <Button type="submit" disabled={pending}>{pending ? "Menyimpan..." : "Simpan"}</Button>
+              </DialogFooter>
+            </form>
+          )}
         </DialogContent>
       </Dialog>
 

@@ -434,9 +434,13 @@ export function ContentClient({
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>PIC Desain</Label>
-                <Select value={picDesignId} onValueChange={(v) => setPicDesignId(v ?? "")}>
+                <Select value={picDesignId || undefined} onValueChange={(v) => setPicDesignId(v ?? "")}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Pilih PIC" />
+                    {picDesignId ? (
+                      <span className="truncate">{users.find((u) => u.id === picDesignId)?.name ?? "Pilih PIC"}</span>
+                    ) : (
+                      <SelectValue placeholder="Pilih PIC" />
+                    )}
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">Belum ditentukan</SelectItem>
@@ -451,11 +455,15 @@ export function ContentClient({
               <div className="space-y-2">
                 <Label>PIC Copywriter</Label>
                 <Select
-                  value={picCopywriterId}
+                  value={picCopywriterId || undefined}
                   onValueChange={(v) => setPicCopywriterId(v ?? "")}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Pilih PIC" />
+                    {picCopywriterId ? (
+                      <span className="truncate">{users.find((u) => u.id === picCopywriterId)?.name ?? "Pilih PIC"}</span>
+                    ) : (
+                      <SelectValue placeholder="Pilih PIC" />
+                    )}
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">Belum ditentukan</SelectItem>

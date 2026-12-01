@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { createSession, destroySession } from "@/lib/session";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
+import { getSystemSetting } from "@/actions/system-settings";
 import type { LoginInput, RegisterInput } from "@/lib/validations/auth";
 import type { Position, Specialty } from "@prisma/client";
 
@@ -65,6 +66,7 @@ export async function register(
   if (existing) return { success: false, error: "Username sudah dipakai" };
 
   const hashed = await bcrypt.hash(parsed.data.password, 10);
+  const orgDept = await getSystemSetting("org_department");
 
   await prisma.user.create({
     data: {
@@ -78,7 +80,7 @@ export async function register(
       position: (parsed.data.position as Position) || null,
       specialty: (parsed.data.specialty as Specialty) || null,
       contact: parsed.data.contact || null,
-      division: "Media & Kreatif",
+      division: orgDept || "Media & Kreatif",
     },
   });
 

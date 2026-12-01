@@ -63,9 +63,11 @@ const statusColors: Record<DesignRequestStatus, string> = {
 export function KanbanBoard({
   designRequests,
   users,
+  departments,
 }: {
   designRequests: DesignRequest[];
   users: User[];
+  departments: string[];
 }) {
   const [createOpen, setCreateOpen] = useState(false);
   const [detailRequest, setDetailRequest] = useState<DesignRequest | null>(
@@ -170,7 +172,7 @@ export function KanbanBoard({
         </TabsContent>
       </Tabs>
 
-      <RequestFormDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <RequestFormDialog open={createOpen} onOpenChange={setCreateOpen} departments={departments} />
       <RequestDetailDialog
         request={detailRequest}
         users={users}

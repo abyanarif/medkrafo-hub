@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { createAuditLog } from "@/actions/audit-log";
+import { getSystemSetting } from "@/actions/system-settings";
 
 async function requireAdmin() {
   const session = await getSession();
@@ -79,12 +80,19 @@ export async function adminCreateUser(data: {
   contact?: string;
 }) {
   await requireAdmin();
+  if (!/^[a-zA-Z0-9._-]+$/.test(data.username)) {
+    throw new Error("Username hanya boleh huruf, angka, titik, dash, underscore");
+  }
+  if (data.username.length < 3) {
+    throw new Error("Username minimal 3 karakter");
+  }
   const existing = await prisma.user.findUnique({
     where: { username: data.username },
   });
   if (existing) throw new Error("Username sudah dipakai");
 
   const hashed = await bcrypt.hash(data.password, 10);
+  const orgDept = await getSystemSetting("org_department");
   await prisma.user.create({
     data: {
       name: data.name,
@@ -97,7 +105,7 @@ export async function adminCreateUser(data: {
       position: data.position as never,
       specialty: data.specialty as never,
       contact: data.contact || null,
-      division: "Media & Kreatif",
+      division: orgDept || "Media & Kreatif",
     },
   });
   await createAuditLog({ action: "CREATE_USER", entityType: "user", details: `Username: ${data.username}, Role: ${data.role}` });

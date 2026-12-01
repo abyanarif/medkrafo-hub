@@ -43,14 +43,6 @@ import type {
 
 type JobdeskWithPic = Jobdesk & { pic: User | null };
 
-const categories = [
-  "Desain Poster",
-  "Video Reels",
-  "Dokumentasi Event",
-  "Copywriting",
-  "Lainnya",
-];
-
 const priorityColors: Record<Priority, string> = {
   URGENT: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
   HIGH: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
@@ -83,9 +75,11 @@ const defaultForm = {
 export function JobdeskClient({
   jobdesks,
   users,
+  categories,
 }: {
   jobdesks: JobdeskWithPic[];
   users: User[];
+  categories: string[];
 }) {
   const [isPending, startTransition] = useTransition();
   const [search, setSearch] = useState("");
@@ -259,11 +253,17 @@ export function JobdeskClient({
                 <div className="grid gap-2">
                   <Label>PIC (Person in Charge)</Label>
                   <Select
-                    value={form.picId}
+                    value={form.picId || undefined}
                     onValueChange={(v) => setForm({ ...form, picId: v ?? "" })}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Pilih PIC" />
+                      {form.picId ? (
+                        <span className="truncate">
+                          {users.find((u) => u.id === form.picId)?.name ?? "Pilih PIC"}
+                        </span>
+                      ) : (
+                        <SelectValue placeholder="Pilih PIC" />
+                      )}
                     </SelectTrigger>
                     <SelectContent>
                       {users.map((u) => (

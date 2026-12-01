@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS "design_requests" CASCADE;
 DROP TABLE IF EXISTS "jobdesks" CASCADE;
 DROP TABLE IF EXISTS "users" CASCADE;
 DROP TABLE IF EXISTS "roles" CASCADE;
+DROP TABLE IF EXISTS "departments" CASCADE;
 
 -- Drop enum lama (termasuk Role yang sudah dihapus dari schema)
 DROP TYPE IF EXISTS "Role" CASCADE;
@@ -153,6 +154,16 @@ CREATE TABLE "moodboard_items" (
     CONSTRAINT "moodboard_items_pkey" PRIMARY KEY ("id")
 );
 
+CREATE TABLE "departments" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "order" INTEGER NOT NULL DEFAULT 0,
+    "isActive" BOOLEAN NOT NULL DEFAULT true,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "departments_pkey" PRIMARY KEY ("id")
+);
+
 CREATE TABLE "roles" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
@@ -207,6 +218,7 @@ CREATE TABLE "announcements" (
 CREATE UNIQUE INDEX "users_username_key" ON "users"("username");
 CREATE UNIQUE INDEX "roles_name_key" ON "roles"("name");
 CREATE UNIQUE INDEX "system_settings_key_key" ON "system_settings"("key");
+CREATE UNIQUE INDEX "departments_name_key" ON "departments"("name");
 
 -- ── Foreign Keys ───────────────────────────
 ALTER TABLE "jobdesks" ADD CONSTRAINT "jobdesks_picId_fkey" FOREIGN KEY ("picId") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -229,6 +241,18 @@ INSERT INTO "users" ("id", "name", "username", "password", "role", "accountStatu
   (gen_random_uuid()::text, 'Admin Medkrafo', 'admin', '$2b$10$2XD.WZz.4Hs6ppUNaSZN.uwl4iZm4NrDfsfcF7QQw6ChxVKDYFnOi', 'ADMIN', 'APPROVED', true, NOW(), NOW());
 
 INSERT INTO "system_settings" ("id", "key", "value", "createdAt", "updatedAt") VALUES
-  (gen_random_uuid()::text, 'admin_whatsapp',  '', NOW(), NOW()),
-  (gen_random_uuid()::text, 'org_name',        'UKM Kesehatan', NOW(), NOW()),
-  (gen_random_uuid()::text, 'org_department',  'Departemen Media & Kreatif', NOW(), NOW());
+  (gen_random_uuid()::text, 'admin_whatsapp',     '', NOW(), NOW()),
+  (gen_random_uuid()::text, 'org_name',           'UKM Kesehatan', NOW(), NOW()),
+  (gen_random_uuid()::text, 'org_department',     'Departemen Media & Kreatif', NOW(), NOW()),
+  (gen_random_uuid()::text, 'jobdesk_categories', 'Desain Poster, Video Reels, Dokumentasi Event, Copywriting, Lainnya', NOW(), NOW());
+
+INSERT INTO "departments" ("id", "name", "order", "isActive", "createdAt", "updatedAt") VALUES
+  (gen_random_uuid()::text, 'Akademik',            0, true, NOW(), NOW()),
+  (gen_random_uuid()::text, 'Keilmuan',            1, true, NOW(), NOW()),
+  (gen_random_uuid()::text, 'Sosial & Masyarakat', 2, true, NOW(), NOW()),
+  (gen_random_uuid()::text, 'PSDM',                3, true, NOW(), NOW()),
+  (gen_random_uuid()::text, 'Media & Kreatif',     4, true, NOW(), NOW()),
+  (gen_random_uuid()::text, 'Kepanitiaan',         5, true, NOW(), NOW()),
+  (gen_random_uuid()::text, 'BEM',                 6, true, NOW(), NOW()),
+  (gen_random_uuid()::text, 'Himpunan',            7, true, NOW(), NOW()),
+  (gen_random_uuid()::text, 'Lainnya',             8, true, NOW(), NOW());

@@ -22,16 +22,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { deleteCalendarEvent } from "@/actions/calendar";
 import { EventDialog } from "./event-dialog";
+import type { CalendarEventItem } from "./page";
 import type { CalendarEvent } from "@prisma/client";
 
 export default function CalendarView({
   events,
   onDateClick,
 }: {
-  events: CalendarEvent[];
+  events: CalendarEventItem[];
   onDateClick: (dateStr: string) => void;
 }) {
-  const [selected, setSelected] = useState<CalendarEvent | null>(null);
+  const [selected, setSelected] = useState<CalendarEventItem | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
 
@@ -47,7 +48,7 @@ export default function CalendarView({
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleEventClick = (info: any) => {
-    setSelected(info.event.extendedProps.raw as CalendarEvent);
+    setSelected(info.event.extendedProps.raw as CalendarEventItem);
     setDetailOpen(true);
   };
 
@@ -57,12 +58,28 @@ export default function CalendarView({
   };
 
   const handleDelete = async () => {
-    if (!selected) return;
+    if (!selected || selected.source === "JOBDESK") return;
     await deleteCalendarEvent(selected.id);
     setDetailOpen(false);
     setSelected(null);
     toast.success("Event berhasil dihapus");
   };
+
+  const isJobdesk = selected?.source === "JOBDESK";
+
+  const editData: CalendarEvent | undefined = selected && !isJobdesk
+    ? {
+        id: selected.id,
+        title: selected.title,
+        description: selected.description,
+        startDate: new Date(selected.startDate),
+        endDate: new Date(selected.endDate),
+        scope: selected.scope,
+        colorCode: selected.colorCode,
+        createdAt: new Date(selected.createdAt),
+        updatedAt: new Date(selected.updatedAt),
+      }
+    : undefined;
 
   return (
     <>
@@ -103,19 +120,25 @@ export default function CalendarView({
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-medium">Scope:</span>
-                <Badge
-                  variant="outline"
-                  className={
-                    selected.scope === "MEDKRAFO"
-                      ? "bg-blue-500/15 text-blue-700 dark:text-blue-400"
-                      : "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400"
-                  }
-                >
-                  {selected.scope === "MEDKRAFO"
-                    ? "Kalender Medkrafo"
-                    : "Kalender Departemen"}
-                </Badge>
+                <span className="font-medium">Sumber:</span>
+                {isJobdesk ? (
+                  <Badge variant="outline" className="bg-amber-500/15 text-amber-700 dark:text-amber-400">
+                    Deadline Jobdesk
+                  </Badge>
+                ) : (
+                  <Badge
+                    variant="outline"
+                    className={
+                      selected.scope === "MEDKRAFO"
+                        ? "bg-blue-500/15 text-blue-700 dark:text-blue-400"
+                        : "bg-indigo-500/15 text-indigo-700 dark:text-indigo-400"
+                    }
+                  >
+                    {selected.scope === "MEDKRAFO"
+                      ? "Kalender Medkrafo"
+                      : "Kalender Departemen"}
+                  </Badge>
+                )}
               </div>
               {selected.colorCode && (
                 <div className="flex items-center gap-2">
@@ -129,32 +152,41 @@ export default function CalendarView({
                   </span>
                 </div>
               )}
+              {isJobdesk && (
+                <p className="text-xs text-muted-foreground italic">
+                  Event ini berasal dari deadline jobdesk. Kelola di halaman Jobdesk.
+                </p>
+              )}
             </div>
           )}
           <DialogFooter>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setDetailOpen(false);
-                setEditOpen(true);
-              }}
-            >
-              Edit
-            </Button>
-            <Button variant="destructive" size="sm" onClick={handleDelete}>
-              Hapus
-            </Button>
+            {!isJobdesk && (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setDetailOpen(false);
+                    setEditOpen(true);
+                  }}
+                >
+                  Edit
+                </Button>
+                <Button variant="destructive" size="sm" onClick={handleDelete}>
+                  Hapus
+                </Button>
+              </>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Edit Dialog */}
-      {selected && (
+      {editData && (
         <EventDialog
           open={editOpen}
           onOpenChange={setEditOpen}
-          editData={selected}
+          editData={editData}
         />
       )}
     </>

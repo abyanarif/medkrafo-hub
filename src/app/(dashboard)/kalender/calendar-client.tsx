@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus } from "lucide-react";
 import { EventDialog } from "./event-dialog";
-import type { CalendarEvent } from "@prisma/client";
+import type { CalendarEventItem } from "./page";
 
 const CalendarView = dynamic(() => import("./calendar-view"), {
   ssr: false,
@@ -17,9 +17,9 @@ const CalendarView = dynamic(() => import("./calendar-view"), {
   ),
 });
 
-type ScopeFilter = "SEMUA" | "MEDKRAFO" | "DEPARTEMEN";
+type ScopeFilter = "SEMUA" | "MEDKRAFO" | "DEPARTEMEN" | "JOBDESK";
 
-export function CalendarClient({ events }: { events: CalendarEvent[] }) {
+export function CalendarClient({ events }: { events: CalendarEventItem[] }) {
   const [filter, setFilter] = useState<ScopeFilter>("SEMUA");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [prefilledDate, setPrefilledDate] = useState<string | null>(null);
@@ -27,7 +27,9 @@ export function CalendarClient({ events }: { events: CalendarEvent[] }) {
   const filtered =
     filter === "SEMUA"
       ? events
-      : events.filter((e) => e.scope === filter);
+      : filter === "JOBDESK"
+        ? events.filter((e) => e.source === "JOBDESK")
+        : events.filter((e) => e.scope === filter && e.source !== "JOBDESK");
 
   const handleDateClick = (dateStr: string) => {
     setPrefilledDate(dateStr);
@@ -40,7 +42,7 @@ export function CalendarClient({ events }: { events: CalendarEvent[] }) {
         <div>
           <h1 className="text-2xl font-bold">Kalender Terpadu</h1>
           <p className="text-sm text-muted-foreground">
-            Kalender kerja Medkrafo & agenda besar departemen
+            Kalender kerja Medkrafo, agenda departemen & deadline jobdesk
           </p>
         </div>
         <Button size="sm" onClick={() => { setPrefilledDate(null); setDialogOpen(true); }}>
@@ -57,6 +59,7 @@ export function CalendarClient({ events }: { events: CalendarEvent[] }) {
           <TabsTrigger value="SEMUA">Semua</TabsTrigger>
           <TabsTrigger value="MEDKRAFO">Kalender Medkrafo</TabsTrigger>
           <TabsTrigger value="DEPARTEMEN">Kalender Departemen</TabsTrigger>
+          <TabsTrigger value="JOBDESK">Deadline Jobdesk</TabsTrigger>
         </TabsList>
       </Tabs>
 

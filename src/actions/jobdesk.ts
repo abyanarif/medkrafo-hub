@@ -31,6 +31,7 @@ export async function createJobdesk(data: {
     },
   });
   revalidatePath("/jobdesk");
+  revalidatePath("/kalender");
   revalidatePath("/");
 }
 
@@ -55,11 +56,13 @@ export async function updateJobdesk(
     },
   });
   revalidatePath("/jobdesk");
+  revalidatePath("/kalender");
   revalidatePath("/");
 }
 
 export async function deleteJobdesk(id: string) {
   await prisma.jobdesk.delete({ where: { id } });
   revalidatePath("/jobdesk");
+  revalidatePath("/kalender");
   revalidatePath("/");
 }
